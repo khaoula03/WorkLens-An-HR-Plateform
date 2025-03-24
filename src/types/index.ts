@@ -3,6 +3,7 @@ import { ReactNode } from "react";
 export interface IRouteItem {
   path: string;
   element: ReactNode;
+  layout?: ({ children }: { children: ReactNode }) => ReactNode;
 }
 
 export interface IAuthData {

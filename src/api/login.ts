@@ -8,20 +8,39 @@ export const handleLogin = async (email: string, password: string) => {
   });
   if (error) message.error(error.message);
   else {
+    message.success("✅ Sign up done successfully !");
     const token = session;
     console.log(token);
   }
 };
 
-export const handleSignup = async (email: string, password: string) => {
+export const handleSignup = async (
+  email: string,
+  password: string,
+  name: string
+) => {
   const { data: session, error } = await supabase.auth.signUp({
     email,
     password,
   });
   if (error) message.error(error.message);
   else {
+    message.success("✅ Sign up done successfully !");
     const token = session;
     console.log(token);
+  }
+
+  const user = session.user;
+  // Step 2: After the user is created, insert additional details into `public.users` table
+  const { error: dbError } = await supabase.from("users").upsert([
+    {
+      email: user?.email,
+      name: name, // Save the name the user entered
+    },
+  ]);
+  if (dbError) message.error(dbError.message);
+  else {
+    console.log(session);
   }
 };
 
@@ -31,6 +50,7 @@ export const handleGoogleAuth = async () => {
   });
   if (error) message.error(error.message);
   else {
+    message.success("✅ Sign up done successfully !");
     const token = session;
     console.log(token);
   }

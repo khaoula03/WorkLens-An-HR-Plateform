@@ -43,7 +43,7 @@ const Login = () => {
       <div className="fixed bottom-4 left-1/2 -translate-x-1/2">
         <img
           src="src\assets\icons\arrow.png"
-          className="rotate-[30] w-[300px] h-[198.62px]"
+          className="rotate-[30] w-[300px] h-[198.62px] md:flex hidden"
         />
       </div>
     </div>
