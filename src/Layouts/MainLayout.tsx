@@ -136,12 +136,12 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
         </div>
       </section>
 
-      <section className="px-8 gap-6 w-full h-auto py-8">
+      <section className="px-8 gap-6 w-full h-auto py-8 ">
         <span className="text-3xl font-medium text-[#101828] ">
           {HeaderTitle}
         </span>
+        <div className="flex flex-col w-full h-auto gap-6">{children}</div>
       </section>
-      {children}
     </div>
   );
 };

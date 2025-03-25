@@ -1,14 +1,20 @@
 import { message } from "antd";
 import supabase from "../../supabaseClient";
 
-export const handleLogin = async (email: string, password: string) => {
+export const handleLogin = async (
+  email: string,
+  password: string,
+  name: string
+) => {
   const { data: session, error } = await supabase.auth.signInWithPassword({
     email,
     password,
+    name,
   });
   if (error) message.error(error.message);
   else {
     message.success("✅ Sign up done successfully !");
+
     const token = session;
     console.log(token);
   }
@@ -22,25 +28,13 @@ export const handleSignup = async (
   const { data: session, error } = await supabase.auth.signUp({
     email,
     password,
+    name,
   });
   if (error) message.error(error.message);
   else {
     message.success("✅ Sign up done successfully !");
     const token = session;
     console.log(token);
-  }
-
-  const user = session.user;
-  // Step 2: After the user is created, insert additional details into `public.users` table
-  const { error: dbError } = await supabase.from("users").upsert([
-    {
-      email: user?.email,
-      name: name, // Save the name the user entered
-    },
-  ]);
-  if (dbError) message.error(dbError.message);
-  else {
-    console.log(session);
   }
 };
 

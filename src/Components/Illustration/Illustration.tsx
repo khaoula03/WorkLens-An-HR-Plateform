@@ -10,11 +10,13 @@ const Illustration = () => {
             className=" w-[80px] h-[80px]"
           />
           <span className="text-white text-6xl font-medium ">
-            Lorem Ipsum is simply dummy text
+            Effortless HR & Smart Work Tracking{" "}
           </span>
           <p className="text-gray-300 text-base">
-            Lorem Ipsum is simply dummy text of the printing and typesetting
-            industry.
+            Manage leave requests, track working hours, and boost
+            productivity—all in one place. Our AI-powered system ensures
+            fairness and efficiency, helping teams stay focused while
+            simplifying HR tasks.
           </p>
         </div>
 

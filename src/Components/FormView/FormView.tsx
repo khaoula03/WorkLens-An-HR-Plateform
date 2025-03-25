@@ -1,4 +1,4 @@
-import { Checkbox, Input, message } from "antd";
+import { Checkbox, Input } from "antd";
 
 import { Controller, useForm } from "react-hook-form";
 import PrimaryButton from "../../Components/PrimaryButton/Primarybutton";
@@ -9,7 +9,7 @@ import { IAuthData } from "../../types";
 
 import { FC } from "react";
 import { handleGoogleAuth } from "../../api/login";
-import { useNavigate } from "react-router-dom";
+//import { useNavigate } from "react-router-dom";
 
 interface IForm {
   title: "Log In" | "Sign Up";
@@ -18,7 +18,7 @@ interface IForm {
 }
 
 const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const schema = yup.object().shape({
     email: yup
       .string()
@@ -46,11 +46,12 @@ const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
 
   const onSubmit = async (data: IAuthData) => {
     const { email, password } = data;
+    console.log(data?.name);
     await handleAuth(email, password);
-    if (!isSignup) navigate("/");
-    else {
-      navigate("/login");
-    }
+    //if (!isSignup) navigate("/");
+    //else {
+    //navigate("/login");
+    //}
   };
 
   return (
@@ -102,9 +103,7 @@ const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
           </a>
         </div>
         <div className="flex flex-col gap-4">
-          <PrimaryButton text={title} onClick={onclick}>
-            {title}
-          </PrimaryButton>
+          <PrimaryButton text={title}>{title}</PrimaryButton>
           <button
             type="button"
             className="bg-white border py-2 w-full rounded-xl  flex justify-center items-center text-sm hover:scale-105 duration-300 text-purple-700"
