@@ -1,5 +1,6 @@
 import React, { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import JobView from "../views/JobView/JobView";
 
 const MainLayout = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
@@ -136,12 +137,16 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
         </div>
       </section>
 
-      <section className="px-8 gap-6 w-full h-auto py-8">
-        <span className="text-3xl font-medium text-[#101828] ">
-          {HeaderTitle}
-        </span>
-      </section>
-      {children}
+      {/* Main Content */}
+      <div className=" flex flex-col w-full h-screen pt-8 pb-12 gap-8">
+        {/* Fixed Header */}
+        <header className="w-full h-auto px-8">
+          <h1 className="text-3xl font-medium text-[#101828]">{HeaderTitle}</h1>
+        </header>
+
+        {/* Page Content */}
+        <main className="flex flex-col flex-grow px-8">{children}</main>
+      </div>
     </div>
   );
 };
