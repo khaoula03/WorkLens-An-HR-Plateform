@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        "color-primary": "#904fd1",
+        "color-primary": "#7F56D9",
         "header-title": "#101828",
         "header-subtitle": "#667085",
         "form-labels": "#344054",

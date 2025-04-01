@@ -5,7 +5,7 @@ const PrimaryButton = ({ text, onClick }: IButton) => {
     <button
       onClick={onClick}
       type="submit"
-      className=" bg-color-primary text-white border py-2 w-full rounded-xl flex justify-center items-center text-sm hover:scale-105 duration-300  "
+      className=" bg-color-primary text-white border py-2  rounded-xl flex justify-center items-center text-sm font-medium hover:scale-105 duration-300  "
     >
       {text}
     </button>
