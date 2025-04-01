@@ -137,14 +137,6 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
         </div>
       </section>
 
-<<<<<<< HEAD
-      <section className="px-8 gap-6 w-full h-auto py-8 ">
-        <div className="text-3xl font-medium text-[#101828] mb-10  ">
-          {HeaderTitle}
-        </div>
-        <div className="flex flex-col w-full h-auto gap-6 ">{children}</div>
-      </section>
-=======
       {/* Main Content */}
       <div className=" flex flex-col w-full h-screen pt-8 pb-12 gap-8">
         {/* Fixed Header */}
@@ -155,7 +147,6 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
         {/* Page Content */}
         <main className="flex flex-col flex-grow px-8">{children}</main>
       </div>
->>>>>>> layout
     </div>
   );
 };
