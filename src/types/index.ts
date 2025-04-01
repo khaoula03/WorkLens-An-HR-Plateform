@@ -9,6 +9,7 @@ export interface IRouteItem {
 export interface IAuthData {
   email: string;
   password: string;
+  name: string;
 }
 export interface IButton {
   text: string;

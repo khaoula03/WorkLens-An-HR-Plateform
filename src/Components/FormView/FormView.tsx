@@ -13,7 +13,7 @@ import { handleGoogleAuth } from "../../api/login";
 
 interface IForm {
   title: "Log In" | "Sign Up";
-  handleAuth: (email: string, password: string) => void;
+  handleAuth: (email: string, password: string, name: string) => void;
   isSignup: boolean;
 }
 
@@ -45,9 +45,9 @@ const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
   });
 
   const onSubmit = async (data: IAuthData) => {
-    const { email, password } = data;
+    const { email, password, name } = data;
     console.log(data?.name);
-    await handleAuth(email, password);
+    await handleAuth(email, password, name);
     //if (!isSignup) navigate("/");
     //else {
     //navigate("/login");
