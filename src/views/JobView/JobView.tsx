@@ -1,6 +1,17 @@
 import { useState } from "react";
+import JobCard from "../../Components/JobCard/JobCard";
+import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { getAllJobs } from "../../api/getJobs";
+import { Spin } from "antd";
 
 const JobView = () => {
+  const { data: jobs, isLoading } = useQuery({
+    queryKey: ["jobs"],
+    queryFn: getAllJobs,
+  });
+
+  const navigate = useNavigate();
   //state to track which button is being clicked
   const [clickedButton, setClickedButton] = useState<string | null>(null);
 
@@ -19,7 +30,11 @@ const JobView = () => {
               Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum
             </p>
           </div>
-          <button className="bg-color-primary text-white border py-[10px] px-4 rounded-lg flex items-center justify-center gap-2 text-sm font-medium hover:scale-105 duration-300 whitespace-nowrap">
+          <button
+            type="button"
+            onClick={() => navigate("/createJob")}
+            className="bg-color-primary text-white border py-[10px] px-4 rounded-lg flex items-center justify-center gap-2 text-sm font-medium hover:scale-105 duration-300 whitespace-nowrap"
+          >
             <img
               src="src/assets/icons/plus.png"
               className="w-[14px] h-[14px] object-contain"
@@ -73,6 +88,14 @@ const JobView = () => {
           </div>
         </div>
       </header>
+      <hr className="w-full h-[1px] bg-[#EAECF0]" />
+      <div className="flex gap-6 justify-between flex-wrap w-full h-auto">
+        {isLoading ? (
+          <Spin />
+        ) : (
+          jobs?.map((job) => <JobCard key={job.id} job={job} />)
+        )}
+      </div>
     </div>
   );
 };

@@ -7,8 +7,8 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
   const HeaderTitle = location.state?.title;
 
   return (
-    <div className="flex w-full h-screen">
-      <section className="max-w-[243px] h-screen bg-[#FCFCFD] flex flex-col ">
+    <div className="flex w-full h-full">
+      <section className="max-w-[243px] h-full bg-[#FCFCFD] flex flex-col ">
         <div className="flex flex-col justify-between w-full h-screen ">
           <nav className="flex flex-col justify-between w-full h-auto pt-8 gap-6">
             <header className="h-auto w-full px-4 justify-start">

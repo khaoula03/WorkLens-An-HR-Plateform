@@ -1,7 +1,66 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
-const JobCard = () => {
-  return <div></div>;
+const JobCard = ({ job }) => {
+  const { job_image, title, description, deadline } = job;
+  //function to truncate text if too long
+  const truncateText = (text: string, maxLength: number) => {
+    return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
+  };
+
+  return (
+    <div className="w-auto h-auto max-w-[361.6px] gap-6 flex ">
+      <div className="w-full h-auto rounded-lg bg-white shadow-md">
+        <div className="w-full h-auto flex-col flex px-6 pt-6 gap-3">
+          <header className="flex gap-2 w-full h-auto items-center">
+            <div className="w-full h-auto gap-3 flex">
+              <img src={job_image} className="w-[42px] h-[42px]" />
+              <p className="text-base font-medium text-[#101828]">{title}</p>
+            </div>
+            <div className="w-auto h-auto flex items-start justify-end gap-2">
+              <Link to={"/"} className="w-[23.6px] h-[23.3px]">
+                <img
+                  src="src\assets\icons\jobCard\link.png"
+                  className="w-[23.6px] h-[23.3px]"
+                />
+              </Link>
+              <Link to={"/edit"} className="w-[23.6px] h-[23.3px]">
+                <img
+                  src="src\assets\icons\jobCard\edit.png"
+                  className="w-[23.6px] h-[23.3px]"
+                />
+              </Link>
+              <Link to={"/"} className="w-[23.6px] h-[23.3px]">
+                <img
+                  src="src\assets\icons\jobCard\delete.png"
+                  className="w-[23.6px] h-[23.3px]"
+                />
+              </Link>
+            </div>
+          </header>
+          <div className="text-sm font-normal text-[#667085] w-full h-auto">
+            {truncateText(description, 150)}
+          </div>
+          <div className="text-sm font-medium text-[#667085] w-full h-auto">
+            {deadline}
+          </div>
+          <div className="w-[47px] h-[22px] rounded-2xl py-0.5 px-2 bg-[#ECFDF3]">
+            <p className="text-xs font-medium text-[#027A48]"> Open</p>
+          </div>
+        </div>
+        <hr className="w-auto h-[1px] bg-[#EAECF0]" />
+        <div className="w-full h-auto py-4 px-6 flex justify-end">
+          <Link
+            to={"/seeMore"}
+            className="text-sm font-medium text-color-primary"
+          >
+            {" "}
+            See more
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default JobCard;
