@@ -1,14 +1,13 @@
 import React, { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import JobView from "../views/JobView/JobView";
 
 const MainLayout = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
   const HeaderTitle = location.state?.title;
 
   return (
-    <div className="flex w-full h-full">
-      <section className="max-w-[243px] h-full bg-[#FCFCFD] flex flex-col ">
+    <div className="flex w-full h-screen max-w-[1440px]">
+      <section className="max-w-[243px] h-screen fixed top-0 left-0 bg-[#FCFCFD] flex flex-col ">
         <div className="flex flex-col justify-between w-full h-screen ">
           <nav className="flex flex-col justify-between w-full h-auto pt-8 gap-6">
             <header className="h-auto w-full px-4 justify-start">
@@ -137,11 +136,13 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
         </div>
       </section>
 
-      {/* Main Content */}
-      <div className=" flex flex-col w-full h-screen pt-8 pb-12 gap-8">
-        {/* Fixed Header */}
-        <header className="w-full h-auto px-8">
-          <h1 className="text-3xl font-medium text-[#101828]">{HeaderTitle}</h1>
+      {/* Main Section */}
+      <div className=" flex flex-col w-full h-screen pt-8 pb-12 gap-8 ml-[243px]">
+        {/* Header */}
+        <header className="w-full h-[38px] items-center px-8 py-3 fixed mb-[38px] bg-white top-0 left-[243px]">
+          <h1 className="text-3xl font-medium text-[#101828] bg-white ">
+            {HeaderTitle}
+          </h1>
         </header>
 
         {/* Page Content */}

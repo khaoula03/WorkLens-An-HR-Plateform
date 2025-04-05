@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 
 const JobCard = ({ job }) => {
@@ -49,7 +48,7 @@ const JobCard = ({ job }) => {
           </div>
         </div>
         <hr className="w-auto h-[1px] bg-[#EAECF0]" />
-        <div className="w-full h-auto py-4 px-6 flex justify-end">
+        <div className="w-full h-[53px] py-4 px-6 flex justify-end">
           <Link
             to={"/seeMore"}
             className="text-sm font-medium text-color-primary"
