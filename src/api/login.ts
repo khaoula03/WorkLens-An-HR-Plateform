@@ -50,18 +50,6 @@ export const handleSignup = async (
     console.log(token);
   }
 
-  // Step 2: After the user is created, insert additional details into `public.users` table
-  //const { error: dbError } = await supabase.from("users").upsert([
-  //{
-  //  email: user?.email,
-  //  name: name, // Save the name the user entered
-  // },
-  //]);
-  //if (dbError) message.error(dbError.message);
-  //else {
-  //  console.log(session);
-  //}
-
   const { data: userData } = await supabase.auth.getUser();
   const user = userData.user;
   console.log(user?.user_metadata?.display_name);

@@ -11,7 +11,7 @@ export const getAllJobs = async () => {
 };
 
 //get jobs by department
-export const GetJobByDepartment = async (department) => {
+export const GetJobByDepartment = async (department: string) => {
   const { data, error } = await supabase
     .from("Jobs")
     .select("*")

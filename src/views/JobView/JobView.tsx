@@ -83,7 +83,7 @@ const JobView = () => {
               <p>Informatics</p>
             </button>
             <button
-              onClick={() => handleClick("Business", "Buisness")}
+              onClick={() => handleClick("Business", "Business")}
               className={`w-auto h-auto bg-transparent text-sm font-medium text-[#667085] ${
                 clickedButton === "Business"
                   ? "text-color-primary"
