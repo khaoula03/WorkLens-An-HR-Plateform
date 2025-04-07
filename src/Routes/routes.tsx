@@ -48,7 +48,7 @@ export const routes: IRouteItem[] = [
     element: <Leaves />,
   },
   {
-    path: "/seeMore",
+    path: "/seeMore/:id",
     element: <JobDetails />,
     layout: MainLayout,
   },

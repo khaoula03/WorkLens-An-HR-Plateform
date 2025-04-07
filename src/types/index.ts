@@ -26,3 +26,13 @@ export interface IRedirect {
   to: string;
   title: string;
 }
+export interface IJob {
+  id: number;
+  title: string;
+  description: string;
+  deadline: string;
+  job_image: string;
+  open_seats: number;
+  department: string;
+  skills: string;
+}

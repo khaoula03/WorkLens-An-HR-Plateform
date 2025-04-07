@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 
 const JobCard = ({ job }) => {
-  const { job_image, title, description, deadline } = job;
+  const { id, job_image, title, description, deadline } = job;
   //function to truncate text if too long
   const truncateText = (text: string, maxLength: number) => {
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
@@ -50,7 +50,7 @@ const JobCard = ({ job }) => {
         <hr className="w-auto h-[1px] bg-[#EAECF0]" />
         <div className="w-full h-[53px] py-4 px-6 flex justify-end">
           <Link
-            to={"/seeMore"}
+            to={`/seeMore/${job.id}`}
             className="text-sm font-medium text-color-primary"
           >
             {" "}
