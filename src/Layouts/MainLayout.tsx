@@ -32,19 +32,7 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                   Home
                 </Link>
               </div>
-              <div className="w-full h-auto py-2 px-3 gap-[12px] flex items-center">
-                <img
-                  src="src\assets\icons\registration.png"
-                  className="w-[14.5px] h-[17.7px]"
-                />
-                <Link
-                  to="/registrations"
-                  state={{ title: "Registrations" }}
-                  className="text-sm font-medium text-[#344054]"
-                >
-                  Registration
-                </Link>
-              </div>
+
               <div className="w-full h-auto py-2 px-3 gap-[12px] flex items-center">
                 <img
                   src="src\assets\icons\leaves.png"

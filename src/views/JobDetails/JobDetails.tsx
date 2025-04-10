@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
-import { GetJobsById, GetSubmissionsById } from "../../api/getJobs";
+import { GetJobsById } from "../../api/getJobs";
 import { useState } from "react";
 import { FcBriefcase } from "react-icons/fc";
 import { FcConferenceCall } from "react-icons/fc";
 import { FcExpired } from "react-icons/fc";
 import { FcLeft } from "react-icons/fc";
+import { GetSubmissionsById } from "../../api/getSubmissions";
+import TableComponent from "../../Components/TableComponent/TableComponent";
 
 const JobDetails = () => {
   //get the id from the url
@@ -85,7 +87,7 @@ const JobDetails = () => {
         </header>
         {clickedButton === "Job Brief" && (
           <div className="w-full h-auto flex flex-col gap-8">
-            <div className="w-full h-auto rounded-lg p-4 bg-[#F9F5FF]">
+            <div className="w-full h-auto rounded-lg p-4 bg-[#F9F5FF] shadow-sm">
               <p className="text-base font-normal text-[#6941C6]">
                 {job?.description}
               </p>
@@ -123,6 +125,7 @@ const JobDetails = () => {
             </div>
           </div>
         )}
+        {clickedButton === "Submissions" && <TableComponent />}
       </div>
     </div>
   );

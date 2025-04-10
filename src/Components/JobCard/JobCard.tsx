@@ -1,10 +1,24 @@
 import { Link } from "react-router-dom";
+import { deleteJob } from "../../api/deleteJob";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 const JobCard = ({ job }) => {
   const { id, job_image, title, description, deadline } = job;
+  const queryClient = useQueryClient();
   //function to truncate text if too long
   const truncateText = (text: string, maxLength: number) => {
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
+  };
+  const { mutate } = useMutation({
+    mutationFn: deleteJob,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["Jobs"]);
+    },
+  });
+
+  const handleDelete = (e) => {
+    e.preventDefault();
+    mutate(id);
   };
 
   return (
@@ -16,25 +30,29 @@ const JobCard = ({ job }) => {
               <img src={job_image} className="w-[42px] h-[42px]" />
               <p className="text-base font-medium text-[#101828]">{title}</p>
             </div>
-            <div className="w-auto h-auto flex items-start justify-end gap-2">
+            <div className="w-auto h-auto flex items-start justify-end gap-2 lg:flex hidden">
               <Link to={"/"} className="w-[23.6px] h-[23.3px]">
                 <img
                   src="src\assets\icons\jobCard\link.png"
                   className="w-[23.6px] h-[23.3px]"
                 />
               </Link>
-              <Link to={"/edit"} className="w-[23.6px] h-[23.3px]">
+              <Link to={`/jobs/${job.id}`} className="w-[23.6px] h-[23.3px]">
                 <img
                   src="src\assets\icons\jobCard\edit.png"
                   className="w-[23.6px] h-[23.3px]"
                 />
               </Link>
-              <Link to={"/"} className="w-[23.6px] h-[23.3px]">
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="w-[23.6px] h-[23.3px]"
+              >
                 <img
                   src="src\assets\icons\jobCard\delete.png"
                   className="w-[23.6px] h-[23.3px]"
                 />
-              </Link>
+              </button>
             </div>
           </header>
           <div className="text-sm font-normal text-[#667085] w-full h-auto">

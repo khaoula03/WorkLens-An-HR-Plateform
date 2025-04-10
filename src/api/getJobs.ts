@@ -34,12 +34,3 @@ export const GetJobsById = async (id: string) => {
   if (error) message.error(error.message);
   return data as IJob;
 };
-
-export const GetSubmissionsById = async (jobId: string) => {
-  const { data, error } = await supabase
-    .from("job_submissions")
-    .select("*")
-    .eq("jobId", jobId);
-  if (error) message.error(error.message);
-  return data;
-};

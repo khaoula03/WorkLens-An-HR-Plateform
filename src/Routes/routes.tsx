@@ -11,7 +11,8 @@ import Recordings from "../views/Recordings/Recordings";
 import Registrations from "../views/Registrations/Registrations";
 import Leaves from "../views/Leaves/Leaves";
 import JobDetails from "../views/JobDetails/JobDetails";
-import CreateJob from "../views/createJob/createJob";
+import CreateJob from "../views/createJob/CreateJob";
+import EditJob from "../views/EditJob/EditJob";
 
 export const routes: IRouteItem[] = [
   {
@@ -55,6 +56,11 @@ export const routes: IRouteItem[] = [
   {
     path: "/createJob",
     element: <CreateJob />,
+    layout: MainLayout,
+  },
+  {
+    path: "/jobs/:id",
+    element: <EditJob />,
     layout: MainLayout,
   },
 ];
