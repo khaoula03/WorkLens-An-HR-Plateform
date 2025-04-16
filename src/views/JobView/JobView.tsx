@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllJobs, GetJobByDepartment } from "../../api/getJobs";
 import { Spin } from "antd";
+import { useUserRole } from "../../api/getUserRole";
 
 const JobView = () => {
   const navigate = useNavigate();
@@ -28,6 +29,7 @@ const JobView = () => {
     queryKey: ["jobs", selectedDepartment],
     queryFn: () => GetJobByDepartment(selectedDepartment),
   });
+  const { role } = useUserRole();
 
   return (
     <div className="flex flex-col mt-[38px] gap-4">
@@ -45,18 +47,20 @@ const JobView = () => {
                 : "These are all the jobs available."}{" "}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate("/createJob")}
-            className="bg-color-primary text-white border py-[10px] px-4 rounded-lg flex items-center justify-center gap-2 text-sm font-medium hover:scale-105 duration-300 whitespace-nowrap"
-          >
-            <img
-              src="src/assets/icons/plus.png"
-              className="w-[14px] h-[14px] object-contain"
-              alt="plus icon"
-            />
-            <span>Add Job</span>
-          </button>
+          {role === "admin" && (
+            <button
+              type="button"
+              onClick={() => navigate("/create_job")}
+              className="bg-color-primary text-white border py-[10px] px-4 rounded-lg flex items-center justify-center gap-2 text-sm font-medium hover:scale-105 duration-300 whitespace-nowrap"
+            >
+              <img
+                src="src/assets/icons/plus.png"
+                className="w-[14px] h-[14px] object-contain"
+                alt="plus icon"
+              />
+              <span>Add Job</span>
+            </button>
+          )}
         </div>
         <div className="w-full h-auto ">
           <div className="w-auto h-auto gap-4 flex ">

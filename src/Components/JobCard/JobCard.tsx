@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { deleteJob } from "../../api/deleteJob";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useUserRole } from "../../api/getUserRole";
 
 const JobCard = ({ job }) => {
   const { id, job_image, title, description, deadline } = job;
@@ -21,6 +22,8 @@ const JobCard = ({ job }) => {
     mutate(id);
   };
 
+  const { role } = useUserRole();
+
   return (
     <div className="w-auto h-auto max-w-[361.6px] gap-6 flex ">
       <div className="w-full h-auto rounded-lg bg-white shadow-md">
@@ -31,28 +34,30 @@ const JobCard = ({ job }) => {
               <p className="text-base font-medium text-[#101828]">{title}</p>
             </div>
             <div className="w-auto h-auto flex items-start justify-end gap-2 lg:flex hidden">
-              <Link to={"/"} className="w-[23.6px] h-[23.3px]">
-                <img
-                  src="src\assets\icons\jobCard\link.png"
-                  className="w-[23.6px] h-[23.3px]"
-                />
-              </Link>
-              <Link to={`/jobs/${job.id}`} className="w-[23.6px] h-[23.3px]">
-                <img
-                  src="src\assets\icons\jobCard\edit.png"
-                  className="w-[23.6px] h-[23.3px]"
-                />
-              </Link>
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="w-[23.6px] h-[23.3px]"
-              >
-                <img
-                  src="src\assets\icons\jobCard\delete.png"
-                  className="w-[23.6px] h-[23.3px]"
-                />
-              </button>
+              {/*delete and edit actions are only visible to admins*/}
+              {role === "admin" && (
+                <>
+                  <Link
+                    to={`/jobs/${job.id}`}
+                    className="w-[23.6px] h-[23.3px]"
+                  >
+                    <img
+                      src="src\assets\icons\jobCard\edit.png"
+                      className="w-[23.6px] h-[23.3px]"
+                    />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleDelete}
+                    className="w-[23.6px] h-[23.3px]"
+                  >
+                    <img
+                      src="src\assets\icons\jobCard\delete.png"
+                      className="w-[23.6px] h-[23.3px]"
+                    />
+                  </button>
+                </>
+              )}
             </div>
           </header>
           <div className="text-sm font-normal text-[#667085] w-full h-auto">
@@ -68,7 +73,7 @@ const JobCard = ({ job }) => {
         <hr className="w-auto h-[1px] bg-[#EAECF0]" />
         <div className="w-full h-[53px] py-4 px-6 flex justify-end">
           <Link
-            to={`/seeMore/${job.id}`}
+            to={`/job_details/${job.id}`}
             className="text-sm font-medium text-color-primary"
           >
             {" "}

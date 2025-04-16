@@ -13,6 +13,9 @@ import Leaves from "../views/Leaves/Leaves";
 import JobDetails from "../views/JobDetails/JobDetails";
 import CreateJob from "../views/createJob/CreateJob";
 import EditJob from "../views/EditJob/EditJob";
+import AdminGuard from "../Guards/AdminGuard";
+import ProfileSettings from "../views/ProfileSettings/ProfileSettings";
+import CreateSubmission from "../views/CreateSubmission/CreateSubmission";
 
 export const routes: IRouteItem[] = [
   {
@@ -35,32 +38,47 @@ export const routes: IRouteItem[] = [
   {
     path: "/employees",
     element: <Employees />,
+    Guards: AdminGuard,
   },
   {
     path: "/recordings",
     element: <Recordings />,
+    Guards: AdminGuard,
   },
   {
     path: "/registrations",
     element: <Registrations />,
+    layout: MainLayout,
   },
   {
     path: "/leaves",
     element: <Leaves />,
   },
   {
-    path: "/seeMore/:id",
+    path: "/job_details/:id",
     element: <JobDetails />,
     layout: MainLayout,
   },
   {
-    path: "/createJob",
+    path: "/create_job",
     element: <CreateJob />,
     layout: MainLayout,
+    Guards: AdminGuard,
   },
   {
     path: "/jobs/:id",
     element: <EditJob />,
+    layout: MainLayout,
+    Guards: AdminGuard,
+  },
+  {
+    path: "/settings",
+    element: <ProfileSettings />,
+    layout: MainLayout,
+  },
+  {
+    path: "/create_submission/:id",
+    element: <CreateSubmission />,
     layout: MainLayout,
   },
 ];

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { GetJobsById } from "../../api/getJobs";
 import { useState } from "react";
 import { FcBriefcase } from "react-icons/fc";
@@ -8,6 +8,8 @@ import { FcExpired } from "react-icons/fc";
 import { FcLeft } from "react-icons/fc";
 import { GetSubmissionsById } from "../../api/getSubmissions";
 import TableComponent from "../../Components/TableComponent/TableComponent";
+import { useUserRole } from "../../api/getUserRole";
+import { Button } from "antd";
 
 const JobDetails = () => {
   //get the id from the url
@@ -29,6 +31,9 @@ const JobDetails = () => {
     queryFn: () => GetSubmissionsById(id),
     enabled: !!id && clickedButton === "Submissions",
   });
+  const navigate = useNavigate();
+
+  const { role } = useUserRole();
 
   return (
     <div className="w-full h-full flex flex-col gap-8  pb-12  ">
@@ -70,18 +75,20 @@ const JobDetails = () => {
             >
               <p>Job Brief</p>
             </button>
-            <button
-              onClick={() => {
-                setClickedButton("Submissions");
-              }}
-              className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
-                clickedButton === "Submissions"
-                  ? "text-color-primary bg-[#F9F5FF]"
-                  : "text-[#667085]"
-              }`}
-            >
-              <p>Submissions</p>
-            </button>
+            {role === "admin" && (
+              <button
+                onClick={() => {
+                  setClickedButton("Submissions");
+                }}
+                className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
+                  clickedButton === "Submissions"
+                    ? "text-color-primary bg-[#F9F5FF]"
+                    : "text-[#667085]"
+                }`}
+              >
+                <p>Submissions</p>
+              </button>
+            )}
           </div>
           <hr className="w-full h-[1px] bg-[#EAECF0]" />
         </header>
@@ -123,9 +130,21 @@ const JobDetails = () => {
                 </div>
               </div>
             </div>
+            <div className="flex justify-end items-center">
+              <Button
+                color="purple"
+                variant="filled"
+                className="w-[112px]"
+                onClick={() => navigate(`/create_submission/${job.id}`)}
+              >
+                Apply
+              </Button>
+            </div>
           </div>
         )}
-        {clickedButton === "Submissions" && <TableComponent />}
+        {role === "admin" && (
+          <>{clickedButton === "Submissions" && <TableComponent />}</>
+        )}
       </div>
     </div>
   );

@@ -4,8 +4,27 @@ import Redirect from "../../Components/Redirect/Redirect";
 import Illustration from "../../Components/Illustration/Illustration";
 import Header from "../../Components/Header/Header";
 import Footer from "../../Components/Footer/Footer";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import supabase from "../../../supabaseClient";
 
 const Login = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser(); //checks if user exists
+      if (user) {
+        //if yes he is redirected to home
+        navigate("/");
+      }
+    };
+
+    checkUser();
+  }, [navigate]); //only run the useEffect() if navigate changes
+
   return (
     <div className="flex w-full h-screen justify-center items-center ">
       <div className="flex flex-col w-1/2 md:w-1/2 p-8 md:px-16  justify-center items-center h-screen ">

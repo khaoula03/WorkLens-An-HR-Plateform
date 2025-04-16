@@ -13,7 +13,7 @@ export const handleLogin = async (
   });
   if (error) message.error(error.message);
   else {
-    message.success("✅ Sign up done successfully !");
+    message.success("✅ You're Logged in successfully !");
 
     const token = session;
     console.log(token);

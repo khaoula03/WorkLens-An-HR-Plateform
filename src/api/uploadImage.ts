@@ -1,11 +1,12 @@
 import { RcFile } from "antd/es/upload";
 import supabase from "../../supabaseClient";
 
-export const uploadFile = async (file?: RcFile) => {
+export const uploadimage = async (file?: RcFile) => {
   if (!file) return;
+
   const { data, error } = await supabase.storage
     .from("images")
-    .upload(`assets/${file?.name}`, file, {
+    .upload(`assets/${file.name}`, file, {
       cacheControl: "3600",
       upsert: true,
     });

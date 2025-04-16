@@ -1,14 +1,12 @@
 import { Checkbox, Input } from "antd";
-
 import { Controller, useForm } from "react-hook-form";
 import PrimaryButton from "../../Components/PrimaryButton/Primarybutton";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-
 import { IAuthData } from "../../types";
-
 import { FC } from "react";
 import { handleGoogleAuth } from "../../api/login";
+
 //import { useNavigate } from "react-router-dom";
 
 interface IForm {

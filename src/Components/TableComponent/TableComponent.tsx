@@ -13,8 +13,6 @@ import TableTitle from "../TableTitle/TableTitle";
 import PopUp from "../PopUp/PopUp";
 import { deleteSubmission } from "../../api/deleteSubmission";
 import { approveSubmission } from "../../api/approveSubmission";
-import ResumeViewer from "../Resume/ResumeView";
-import ResumeView from "../Resume/ResumeView";
 
 const TableComponent = () => {
   const queryClient = useQueryClient();
@@ -41,7 +39,7 @@ const TableComponent = () => {
 
     if (actionType === "delete") {
       rejectSubmission.mutate(currentSubmission.id);
-    } else if (actionType === "accept") {
+    } else if (actionType === "approved") {
       acceptSubmission.mutate(currentSubmission.id);
     }
 
@@ -155,7 +153,7 @@ const TableComponent = () => {
           <CheckCircleTwoTone
             twoToneColor="#52c41a"
             className="text-xl cursor-pointer"
-            onClick={() => showModal(record, "Approved")}
+            onClick={() => showModal(record, "approved")}
           />
           <CloseCircleTwoTone
             twoToneColor="#ff4d4f"
