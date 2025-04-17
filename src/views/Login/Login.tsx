@@ -17,6 +17,7 @@ const Login = () => {
         data: { user },
       } = await supabase.auth.getUser(); //checks if user exists
       if (user) {
+        console.log(user);
         //if yes he is redirected to home
         navigate("/");
       }

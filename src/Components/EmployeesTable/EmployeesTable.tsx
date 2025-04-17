@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Table, Spin, Empty, Pagination, message } from "antd";
 import AvatarIcon from "../../assets/icons/avatar.png";
-import { CloseCircleTwoTone, EyeOutlined } from "@ant-design/icons";
+
 import { useState } from "react";
-import TableTitle from "../TableTitle/TableTitle";
+
 import PopUp from "../PopUp/PopUp";
 
 import { getAllUsers } from "../../api/getUser";

@@ -35,6 +35,7 @@ export const routes: IRouteItem[] = [
     path: "/jobs",
     element: <JobView />,
     layout: MainLayout,
+    Guards: AdminGuard, //temporarily because the guard should be employees guard and not admin guard
   },
   {
     path: "/employees",
@@ -51,10 +52,13 @@ export const routes: IRouteItem[] = [
     path: "/registrations",
     element: <Registrations />,
     layout: MainLayout,
+    Guards: AdminGuard,
   },
   {
     path: "/leaves",
     element: <Leaves />,
+    Guards: AdminGuard,
+    layout: MainLayout,
   },
   {
     path: "/job_details/:id",

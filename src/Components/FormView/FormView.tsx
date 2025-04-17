@@ -44,12 +44,13 @@ const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
 
   const onSubmit = async (data: IAuthData) => {
     const { email, password, name } = data;
-    console.log(data?.name);
+    //console.log(data?.name);
     await handleAuth(email, password, name);
+
     //if (!isSignup) navigate("/");
     //else {
     //navigate("/login");
-    //}
+    // }
   };
 
   return (
