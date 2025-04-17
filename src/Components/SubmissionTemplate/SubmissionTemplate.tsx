@@ -1,19 +1,25 @@
 import { useForm } from "react-hook-form";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 
 import ProfileImage from "../ProfileImage/ProfileImage";
 import { addSubmission } from "../../api/addSubmission";
 import UploadResume from "../UploadResume/UploadResume";
 import UploadLetter from "../UploadLetter/UploadLetter";
+import { useParams } from "react-router-dom";
+import { message } from "antd";
 
 const SubmissionTemplate = () => {
-  const queryClient = useQueryClient();
+  //get the id from the url
+  const { id } = useParams<{ id: string }>();
 
   const { mutate } = useMutation({
     mutationFn: addSubmission,
     onSuccess: () => {
-      queryClient.invalidateQueries(["submissions", jobId]);
+      message.success("You have successfully applied to the job!");
+    },
+    onError: (error) => {
+      message.error(error.message);
     },
   });
 
@@ -25,8 +31,12 @@ const SubmissionTemplate = () => {
   } = useForm();
 
   const onSubmit = (data) => {
-    console.log(data);
-    mutate(data);
+    if (!id) return;
+    const submissionData = {
+      ...data,
+      jobId: id,
+    };
+    mutate(submissionData);
     reset();
   };
 
@@ -63,7 +73,7 @@ const SubmissionTemplate = () => {
               ></input>
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-            {/*description*/}
+            {/*email*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base flex flex-col ">
                 <span className="text-base font-medium text-[#344054]">
@@ -74,6 +84,21 @@ const SubmissionTemplate = () => {
                 {...register("email")}
                 name="email"
                 placeholder="enter your email"
+                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
+              ></input>
+            </div>
+            <hr className="w-full h-[1px] bg-[#EAECF0]" />
+            {/*phone*/}
+            <div className="gap-3 w-full h-auto justify-between items-center flex">
+              <label className="text-[#344054] font-medium text-base flex flex-col ">
+                <span className="text-base font-medium text-[#344054]">
+                  Phone Number
+                </span>
+              </label>
+              <input
+                {...register("phone_number")}
+                name="phone_number"
+                placeholder="enter your phone number"
                 className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
               ></input>
             </div>
@@ -133,7 +158,7 @@ const SubmissionTemplate = () => {
                 {...register("time_zone")}
                 name="time_zone"
                 type="text"
-                placeholder="time_zone"
+                placeholder="time zone"
                 className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
               ></input>
             </div>

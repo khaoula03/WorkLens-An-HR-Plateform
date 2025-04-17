@@ -1,10 +1,9 @@
-import React from "react";
-import MainLayout from "../../Layouts/MainLayout";
+import RegistrationsTable from "../../Components/RegistrationsTable/RegistrationsTable";
 
 const Registrations = () => {
   return (
-    <div>
-      <MainLayout />
+    <div className="mt-[38px]">
+      <RegistrationsTable />
     </div>
   );
 };

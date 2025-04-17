@@ -2,7 +2,7 @@
 import { ReactNode } from "react";
 import { Spin } from "antd";
 import { Navigate } from "react-router-dom";
-import { useUserRole } from "../api/getUserRole";
+import { useUserRole } from "../api/getUser";
 
 const AdminGuard = ({ children }: { children: ReactNode }) => {
   const { role, loading } = useUserRole();

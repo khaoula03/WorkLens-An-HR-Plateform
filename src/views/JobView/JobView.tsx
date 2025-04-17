@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllJobs, GetJobByDepartment } from "../../api/getJobs";
 import { Spin } from "antd";
-import { useUserRole } from "../../api/getUserRole";
+import { useUserRole } from "../../api/getUser";
 
 const JobView = () => {
   const navigate = useNavigate();

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { deleteJob } from "../../api/deleteJob";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useUserRole } from "../../api/getUserRole";
+import { useUserRole } from "../../api/getUser";
 
 const JobCard = ({ job }) => {
   const { id, job_image, title, description, deadline } = job;

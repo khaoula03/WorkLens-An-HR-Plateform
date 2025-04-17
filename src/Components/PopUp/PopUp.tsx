@@ -1,7 +1,6 @@
-import React, { useState } from "react";
-import { deleteSubmission } from "../../api/deleteSubmission";
-import { approveSubmission } from "../../api/approveSubmission";
 import { Modal } from "antd";
+import trash from "../../assets/icons/trash.png";
+import yes from "../../assets/icons/yes.png";
 
 const PopUp = ({ open, onOk, onCancel, actionType }) => {
   return (
@@ -29,10 +28,14 @@ const PopUp = ({ open, onOk, onCancel, actionType }) => {
           },
         }}
       >
-        <p>
-          Are you sure you want to{" "}
-          {actionType === "delete" ? "delete" : "accept"} this submission?
-        </p>
+        <div className="flex flex-col gap-4">
+          {actionType === "delete" && <img src={trash} className="w-10 h-10" />}
+          {actionType === "approved" && <img src={yes} className="w-10 h-10" />}
+          <p>
+            Are you sure you want to{" "}
+            {actionType === "delete" ? "delete" : "accept"} this submission?
+          </p>
+        </div>
       </Modal>
     </div>
   );

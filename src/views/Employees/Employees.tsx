@@ -1,10 +1,9 @@
-import React from "react";
-import MainLayout from "../../Layouts/MainLayout";
+import EmployeesTable from "../../Components/EmployeesTable/EmployeesTable";
 
 const Employees = () => {
   return (
-    <div>
-      <MainLayout />
+    <div className="mt-[38px]">
+      <EmployeesTable />
     </div>
   );
 };

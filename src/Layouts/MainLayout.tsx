@@ -38,11 +38,11 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
               <div className="w-full h-auto py-2 px-3 gap-[12px] flex items-center">
                 <img
                   src={regisrations}
-                  alt="home"
+                  alt="registrations"
                   className="w-[21.4px] h-[18.8px]"
                 />
                 <Link
-                  to="/"
+                  to="/registrations"
                   state={{ title: "Registrations" }}
                   className="text-sm font-medium text-[#344054] "
                 >

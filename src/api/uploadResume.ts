@@ -1,11 +1,11 @@
 import { RcFile } from "antd/es/upload";
 import supabase from "../../supabaseClient";
 
-export const uploadFile = async (file?: RcFile) => {
+export const uploadResume = async (file?: RcFile) => {
   if (!file) return;
   const { data, error } = await supabase.storage
-    .from("resumes")
-    .upload(file?.name, file, {
+    .from("files")
+    .upload(`resumes/${file.name}`, file, {
       cacheControl: "3600",
       upsert: true,
     });
@@ -14,4 +14,11 @@ export const uploadFile = async (file?: RcFile) => {
     return null;
   }
   return data?.path;
+};
+export const getPublicUrl = (filePath: string) => {
+  const { data } = supabase.storage.from("files").getPublicUrl(filePath);
+
+  if (!data?.publicUrl) throw new Error("something went wrong");
+
+  return data?.publicUrl;
 };

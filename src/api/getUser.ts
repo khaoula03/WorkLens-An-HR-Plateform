@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import supabase from "../../supabaseClient";
+import { message } from "antd";
 
 export const useUserRole = () => {
   const [role, setRole] = useState<string | null>(null);
@@ -34,4 +35,10 @@ export const useUserRole = () => {
   }, []);
 
   return { role, loading }; // Return role and loading status
+};
+//get all users
+export const getAllUsers = async () => {
+  const { data, error } = await supabase.from("users").select("*");
+  if (error) message.error(error.message);
+  return data;
 };

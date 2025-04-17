@@ -7,7 +7,7 @@ export const addSubmission = async (newSubmission: ISubmission) => {
     .from("job_submissions")
     .insert([newSubmission]);
 
-  if (error) message.error(error.message);
+  if (error) throw new Error(error.message);
   console.log(data);
   return data;
 };

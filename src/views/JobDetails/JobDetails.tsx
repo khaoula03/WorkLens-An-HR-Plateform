@@ -8,7 +8,7 @@ import { FcExpired } from "react-icons/fc";
 import { FcLeft } from "react-icons/fc";
 import { GetSubmissionsById } from "../../api/getSubmissions";
 import TableComponent from "../../Components/TableComponent/TableComponent";
-import { useUserRole } from "../../api/getUserRole";
+import { useUserRole } from "../../api/getUser";
 import { Button } from "antd";
 
 const JobDetails = () => {

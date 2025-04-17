@@ -3,7 +3,7 @@ import { updateUser } from "../../api/updateUser";
 import { Controller, useForm } from "react-hook-form";
 import dayjs from "dayjs";
 import { DatePicker } from "antd";
-import { useUserRole } from "../../api/getUserRole";
+import { useUserRole } from "../../api/getUser";
 import ProfileImage from "../../Components/ProfileImage/ProfileImage";
 import { useEffect, useState } from "react";
 import supabase from "../../../supabaseClient";
