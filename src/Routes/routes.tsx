@@ -17,6 +17,7 @@ import AdminGuard from "../Guards/AdminGuard";
 import ProfileSettings from "../views/ProfileSettings/ProfileSettings";
 import CreateSubmission from "../views/CreateSubmission/CreateSubmission";
 import Submission from "../Components/Submission/Submission";
+import AuthGuard from "../Guards/AuthGuard";
 
 export const routes: IRouteItem[] = [
   {
@@ -30,67 +31,72 @@ export const routes: IRouteItem[] = [
   {
     path: "/",
     element: <Home />,
+    Guards: [AuthGuard],
   },
   {
     path: "/jobs",
     element: <JobView />,
     layout: MainLayout,
-    Guards: AdminGuard, //temporarily because the guard should be employees guard and not admin guard
+    Guards: [AuthGuard, AdminGuard], //temporarily because the guard should be employees guard and not admin guard
   },
   {
     path: "/employees",
     element: <Employees />,
-    Guards: AdminGuard,
+    Guards: [AuthGuard, AdminGuard],
     layout: MainLayout,
   },
   {
     path: "/recordings",
     element: <Recordings />,
-    Guards: AdminGuard,
+    Guards: [AuthGuard, AdminGuard],
   },
   {
     path: "/registrations",
     element: <Registrations />,
     layout: MainLayout,
-    Guards: AdminGuard,
+    Guards: [AuthGuard, AdminGuard],
   },
   {
     path: "/leaves",
     element: <Leaves />,
-    Guards: AdminGuard,
+    Guards: [AuthGuard, AdminGuard],
     layout: MainLayout,
   },
   {
     path: "/job_details/:id",
     element: <JobDetails />,
     layout: MainLayout,
+    Guards: [AuthGuard],
   },
   {
     path: "/create_job",
     element: <CreateJob />,
     layout: MainLayout,
-    Guards: AdminGuard,
+    Guards: [AuthGuard, AdminGuard],
   },
   {
     path: "/jobs/:id",
     element: <EditJob />,
     layout: MainLayout,
-    Guards: AdminGuard,
+    Guards: [AuthGuard, AdminGuard],
   },
   {
     path: "/settings",
     element: <ProfileSettings />,
     layout: MainLayout,
+    Guards: [AuthGuard],
   },
   {
     path: "/create_submission/:id",
     element: <CreateSubmission />,
     layout: MainLayout,
+    Guards: [AuthGuard, AdminGuard],
   },
   {
     path: "/view_submission/:id",
     element: <Submission />,
     layout: MainLayout,
+    Guards: [AuthGuard, AdminGuard],
   },
 ];
 

@@ -1,10 +1,10 @@
-import { ReactNode } from "react";
+import { ReactElement, ReactNode } from "react";
 
 export interface IRouteItem {
   path: string;
   element: ReactNode;
   layout?: ({ children }: { children: ReactNode }) => ReactNode;
-  Guards?: ({ children }: { children: ReactNode }) => ReactNode;
+  Guards?: (({ children }: { children: ReactNode }) => ReactElement)[];
 }
 
 export interface IAuthData {
