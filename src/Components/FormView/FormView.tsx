@@ -1,4 +1,4 @@
-import { Checkbox, Input } from "antd";
+import { Checkbox, Input, message } from "antd";
 import { Controller, useForm } from "react-hook-form";
 import PrimaryButton from "../../Components/PrimaryButton/Primarybutton";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -6,8 +6,7 @@ import * as yup from "yup";
 import { IAuthData } from "../../types";
 import { FC } from "react";
 import { handleGoogleAuth } from "../../api/login";
-
-//import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 interface IForm {
   title: "Log In" | "Sign Up";
@@ -16,7 +15,6 @@ interface IForm {
 }
 
 const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
-  // const navigate = useNavigate();
   const schema = yup.object().shape({
     email: yup
       .string()
@@ -41,16 +39,16 @@ const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
   } = useForm({
     resolver,
   });
-
-  const onSubmit = async (data: IAuthData) => {
+  const navigate = useNavigate();
+  const onSubmit = async (data: IAuthData | any) => {
     const { email, password, name } = data;
-    //console.log(data?.name);
-    await handleAuth(email, password, name);
 
-    //if (!isSignup) navigate("/");
-    //else {
-    //navigate("/login");
-    // }
+    try {
+      await handleAuth(email, password, name);
+      navigate("/");
+    } catch (err: any) {
+      message.error(err.message);
+    }
   };
 
   return (
