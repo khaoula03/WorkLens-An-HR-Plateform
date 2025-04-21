@@ -4,20 +4,17 @@ import supabase from "../../supabaseClient";
 export const handleLogin = async (
   email: string,
   password: string,
-  name: string
 ) => {
-  const { data: session, error } = await supabase.auth.signInWithPassword({
+  const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
-    name,
   });
-  if (error) message.error(error.message);
-  else {
-    message.success("✅ You're Logged in successfully !");
 
-    const token = session;
-    console.log(token);
+  if (error) {
+    throw new Error(error.message);
   }
+
+  message.success("You're Logged in successfully!");
 };
 
 export const handleSignup = async (
@@ -36,11 +33,6 @@ export const handleSignup = async (
       },
     },
   });
-
-  //debugging
-  console.log("User metadata in response:", session?.user?.user_metadata);
-  console.log("Signing up with:", email, password, name);
-  //debugging
 
   if (error) message.error(error.message);
   else {
