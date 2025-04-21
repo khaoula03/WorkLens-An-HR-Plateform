@@ -2,11 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateUser } from "../../api/updateUser";
 import { Controller, useForm } from "react-hook-form";
 import dayjs from "dayjs";
-import { DatePicker } from "antd";
+import { DatePicker, Select } from "antd";
 import { useUserRole } from "../../api/getUser";
 import ProfileImage from "../../Components/ProfileImage/ProfileImage";
 import { useEffect, useState } from "react";
 import supabase from "../../../supabaseClient";
+import { DEPARTMENTS } from "../../Constants/Departments/Departments";
 
 const TemplateForm = () => {
   const [userId, setUserId] = useState<string | null>(null);
@@ -121,7 +122,6 @@ const TemplateForm = () => {
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*department*/}
-
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base flex flex-col ">
                 <span className="text-base font-medium text-[#344054]">
@@ -132,13 +132,26 @@ const TemplateForm = () => {
                   Your Department
                 </span>
               </label>
-              <input
-                {...register("department")}
-                type="text"
+              <Controller
                 name="department"
-                placeholder="Your department"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    showSearch
+                    placeholder="Select a department"
+                    className="w-[512px]"
+                    onChange={(value) => field.onChange(value)}
+                    value={field.value}
+                  >
+                    {DEPARTMENTS.map((department, index) => (
+                      <Select.Option key={index} value={department}>
+                        {department}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*upload  pic*/}

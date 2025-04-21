@@ -1,6 +1,5 @@
 import { message } from "antd";
 import supabase from "../../supabaseClient";
-import { RcFile } from "antd/es/upload";
 
 export const updateUser = async (updatedUser) => {
   console.log("updatedUser:", updatedUser);
@@ -36,7 +35,7 @@ export const updateUser = async (updatedUser) => {
 //   return data?.path;
 // };
 
-export const updatePhoto = async (file: File) => {
+export const updatePhoto = async (file?: File) => {
   if (!file) return null;
 
   const sanitizedName = file.name.replace(/\s+/g, "_").replace(/[^\w.-]/g, "");
