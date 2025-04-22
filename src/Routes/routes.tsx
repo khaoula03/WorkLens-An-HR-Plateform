@@ -31,72 +31,72 @@ export const routes: IRouteItem[] = [
   {
     path: "/",
     element: <Home />,
-    Guards: [AuthGuard],
+    Guards: AuthGuard,
   },
   {
     path: "/jobs",
     element: <JobView />,
     layout: MainLayout,
-    Guards: [AuthGuard, AdminGuard], //temporarily because the guard should be employees guard and not admin guard
+    Guards: AuthGuard, //temporarily because the guard should be employees guard and not admin guard
   },
   {
     path: "/employees",
     element: <Employees />,
-    Guards: [AuthGuard, AdminGuard],
     layout: MainLayout,
+    Guards: AdminGuard,
   },
   {
     path: "/recordings",
     element: <Recordings />,
-    Guards: [AuthGuard, AdminGuard],
+    layout: MainLayout,
+    Guards: AuthGuard,
   },
   {
     path: "/registrations",
     element: <Registrations />,
     layout: MainLayout,
-    Guards: [AuthGuard, AdminGuard],
   },
   {
     path: "/leaves",
     element: <Leaves />,
-    Guards: [AuthGuard, AdminGuard],
+
     layout: MainLayout,
   },
   {
     path: "/job_details/:id",
     element: <JobDetails />,
     layout: MainLayout,
-    Guards: [AuthGuard],
+    Guards: AuthGuard,
   },
   {
     path: "/create_job",
     element: <CreateJob />,
     layout: MainLayout,
-    Guards: [AuthGuard, AdminGuard],
+    Guards: AdminGuard,
   },
   {
     path: "/jobs/:id",
     element: <EditJob />,
     layout: MainLayout,
-    Guards: [AuthGuard, AdminGuard],
+    Guards: AuthGuard,
   },
   {
     path: "/settings",
     element: <ProfileSettings />,
     layout: MainLayout,
-    Guards: [AuthGuard],
+    Guards: AuthGuard,
   },
   {
     path: "/create_submission/:id",
     element: <CreateSubmission />,
     layout: MainLayout,
-    Guards: [AuthGuard, AdminGuard],
+    Guards: AdminGuard,
   },
   {
     path: "/view_submission/:id",
     element: <Submission />,
     layout: MainLayout,
-    Guards: [AuthGuard, AdminGuard],
+    Guards: AdminGuard,
   },
 ];
 
@@ -105,12 +105,17 @@ export const renderRoutes = (routes: IRouteItem[]) => {
     <Routes>
       {routes.map((route, i) => {
         const Layout = route.layout || Fragment;
-
+        const Guards = route.Guards || Fragment;
         return (
           <Route
             key={i}
             path={route.path}
-            element={<Layout>{route.element}</Layout>}
+            element={
+              <Guards>
+                {" "}
+                <Layout>{route.element}</Layout>
+              </Guards>
+            }
           />
         );
       })}

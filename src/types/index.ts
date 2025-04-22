@@ -4,7 +4,7 @@ export interface IRouteItem {
   path: string;
   element: ReactNode;
   layout?: ({ children }: { children: ReactNode }) => ReactNode;
-  Guards?: (({ children }: { children: ReactNode }) => ReactElement)[];
+  Guards?: ({ children }: { children: ReactNode }) => ReactNode;
 }
 
 export interface IAuthData {
