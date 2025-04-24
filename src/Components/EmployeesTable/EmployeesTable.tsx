@@ -9,6 +9,7 @@ import PopUp from "../PopUp/PopUp";
 
 import { getAllUsers } from "../../api/getUser";
 import { deleteUser } from "../../api/deleteUser";
+import { Link } from "react-router-dom";
 
 const EmployeesTable = () => {
   const queryClient = useQueryClient();
@@ -64,14 +65,14 @@ const EmployeesTable = () => {
       title: "Name",
       dataIndex: "full_name",
       key: "full_name",
-      align: "center",
-      width: 180,
+      align: "start",
+      width: 400,
       render: (text, record) => (
         <div className="flex gap-6 items-center min-w-fit">
           <img
             src={record?.avatar || AvatarIcon}
             alt="avatar"
-            className="min-w-14 h-14 rounded-[50%] object-cover"
+            className="min-w-10 h-10 rounded-full object-cover"
           />
           <div className="flex flex-col ">
             <p className="font-semibold">{record?.name}</p>
@@ -84,21 +85,15 @@ const EmployeesTable = () => {
       title: "Email",
       dataIndex: "email",
       key: "email",
-      align: "center",
+      align: "start",
       width: 180,
     },
-    {
-      title: "Role",
-      dataIndex: "role",
-      key: "role",
-      align: "center",
-      width: 180,
-    },
+
     {
       title: "Hiring Date",
       dataIndex: "hiring_date",
       key: "hiring_date",
-      align: "center",
+      align: "start",
       width: 180,
     },
 
@@ -108,10 +103,10 @@ const EmployeesTable = () => {
       align: "center",
       width: 180,
       render: (text, record) => (
-        <div className="flex gap-2 items-center justify-center">
-          <button className="text-xl cursor-pointer">
+        <div className="flex items-  justify-center">
+          <Link to={`/employees/${record.id}`}>
             <img src="src\assets\icons\view.png" />
-          </button>
+          </Link>
           <button
             className="text-xl cursor-pointer"
             onClick={() => showModal(record, "delete")}
@@ -136,7 +131,7 @@ const EmployeesTable = () => {
       <div className="flex flex-col gap-4">
         <div className="flex gap-10 items-center">
           <p className="text-3xl font-semibold">All Users </p>
-          <p className="text-xl  shadow-lg py-2 px-6 text-violet-700 font-semibold border border-violet-700 rounded-full bg-violet-100">
+          <p className="text-xl  shadow-sm py-2 px-6 text-color-primary font-semibold rounded-full bg-[#F9F5FF]">
             {totalUsers} Users
           </p>
         </div>

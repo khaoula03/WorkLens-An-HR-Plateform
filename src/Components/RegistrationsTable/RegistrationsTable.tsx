@@ -12,6 +12,7 @@ import TableTitle from "../TableTitle/TableTitle";
 import PopUp from "../PopUp/PopUp";
 import { deleteSubmission } from "../../api/deleteSubmission";
 import { approveSubmission } from "../../api/approveSubmission";
+import { Link } from "react-router-dom";
 
 const RegistrationsTable = () => {
   const queryClient = useQueryClient();
@@ -80,14 +81,14 @@ const RegistrationsTable = () => {
       title: "Name",
       dataIndex: "full_name",
       key: "full_name",
-      align: "center",
-      width: 180,
+      align: "start",
+      width: 400,
       render: (text, record) => (
         <div className="flex gap-6 items-center min-w-fit">
           <img
             src={record?.avatar || AvatarIcon}
             alt="avatar"
-            className="min-w-14 h-14 rounded-[50%] object-cover"
+            className="min-w-10 h-10 rounded-full object-cover"
           />
           <div className="flex flex-col ">
             <p className="font-semibold">{record?.name}</p>
@@ -100,14 +101,14 @@ const RegistrationsTable = () => {
       title: "Email",
       dataIndex: "email",
       key: "email",
-      align: "center",
+      align: "start",
       width: 180,
     },
     {
       title: "Role",
       dataIndex: "role",
       key: "role",
-      align: "center",
+      align: "start",
       width: 180,
     },
 
@@ -115,7 +116,7 @@ const RegistrationsTable = () => {
       title: "Submitted At",
       dataIndex: "created_at",
       key: "created_at",
-      align: "center",
+      align: "start",
       width: 180,
       render: (date: string) => new Date(date).toLocaleString(),
     },
@@ -123,7 +124,7 @@ const RegistrationsTable = () => {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      align: "center",
+      align: "start",
       width: 180,
       render: (status: string) => (
         <Tag
@@ -146,10 +147,9 @@ const RegistrationsTable = () => {
       width: 180,
       render: (text, record) => (
         <div className="flex items-center justify-center">
-          <button className="text-xl cursor-pointer">
+          <Link to={`/submissions/${record.id}`}>
             <img src="src\assets\icons\view.png" />
-          </button>
-
+          </Link>
           <button
             className="text-xl cursor-pointer"
             onClick={() => showModal(record, "approved")}

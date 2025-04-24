@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateUser } from "../../api/updateUser";
 import { Controller, useForm } from "react-hook-form";
 import dayjs from "dayjs";
-import { DatePicker, Select } from "antd";
+import { DatePicker, Input, Select } from "antd";
 import { useUserRole } from "../../api/getUser";
 import ProfileImage from "../../Components/ProfileImage/ProfileImage";
 import { useEffect, useState } from "react";
@@ -11,7 +11,6 @@ import { DEPARTMENTS } from "../../Constants/Departments/Departments";
 
 const TemplateForm = () => {
   const [userId, setUserId] = useState<string | null>(null);
-
   useEffect(() => {
     const getUserId = async () => {
       const { data, error } = await supabase.auth.getUser();
@@ -23,24 +22,19 @@ const TemplateForm = () => {
     };
     getUserId();
   }, []);
-
   const queryClient = useQueryClient();
-
   const { mutate } = useMutation({
     mutationFn: updateUser,
     onSuccess: () => {
       queryClient.invalidateQueries(["users"]);
     },
   });
-
   const {
     control,
-    register,
     handleSubmit,
     formState: { errors },
     reset,
   } = useForm();
-
   const onSubmit = (data) => {
     const formattedData = {
       ...data,
@@ -49,13 +43,11 @@ const TemplateForm = () => {
         ? dayjs(data.hiring_date).format("YYYY-MM-DD")
         : null,
     };
-
     console.log(formattedData);
     mutate(formattedData);
     reset();
   };
   const { role } = useUserRole();
-
   return (
     <div>
       <div className="w-full h-auto flex pb-12 gap-6 flex-col">
@@ -76,11 +68,10 @@ const TemplateForm = () => {
             </div>
           </section>
         </header>
-        <hr className="w-full h-[1px] bg-[#EAECF0]" />
-        <div className="flex flex-col gap-4 w-full h-auto ">
+        <div className="flex flex-col gap-4 w-full h-auto rounded-lg shadow-md p-4">
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className=" flex flex-col gap-3 w-full h-auto justify-between items-center "
+            className=" flex flex-col gap-2 w-full h-auto justify-between items-center "
           >
             {/*name*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
@@ -93,13 +84,17 @@ const TemplateForm = () => {
                   Enter Your full name
                 </span>
               </label>
-              <input
-                {...register("name")}
+              <Controller
                 name="name"
-                type="text"
-                placeholder="Full Name"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter your full name"
+                    className="w-[512px]"
+                  />
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*email*/}
@@ -113,12 +108,17 @@ const TemplateForm = () => {
                   Enter Your email
                 </span>
               </label>
-              <input
-                {...register("email")}
+              <Controller
                 name="email"
-                placeholder="enter your email"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Type your email"
+                    className="w-[512px]"
+                  />
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*department*/}
@@ -150,6 +150,54 @@ const TemplateForm = () => {
                       </Select.Option>
                     ))}
                   </Select>
+                )}
+              />
+            </div>
+            <hr className="w-full h-[1px] bg-[#EAECF0]" />
+            {/*specialty*/}
+            <div className="gap-3 w-full h-auto justify-between items-center flex">
+              <label className="text-[#344054] font-medium text-base flex flex-col ">
+                <span className="text-base font-medium text-[#344054]">
+                  Specialty
+                </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  {" "}
+                  Enter Your specialty
+                </span>
+              </label>
+              <Controller
+                name="specialty"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter your specialty"
+                    className="w-[512px]"
+                  />
+                )}
+              />
+            </div>
+            <hr className="w-full h-[1px] bg-[#EAECF0]" />
+            {/*phone number*/}
+            <div className="gap-3 w-full h-auto justify-between items-center flex">
+              <label className="text-[#344054] font-medium text-base flex flex-col ">
+                <span className="text-base font-medium text-[#344054]">
+                  Phone Number
+                </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  {" "}
+                  Enter Your phone number
+                </span>
+              </label>
+              <Controller
+                name="phone_number"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter your phone number"
+                    className="w-[512px]"
+                  />
                 )}
               />
             </div>
@@ -192,6 +240,32 @@ const TemplateForm = () => {
                       onChange={(date) => field.onChange(date)}
                       value={field.value}
                       format="YYYY-MM-DD"
+                    />
+                  )}
+                />
+              </div>
+            )}
+            <hr className="w-full h-[1px] bg-[#EAECF0]" />
+            {/*hiring date*/}
+            {role === "admin" && (
+              <div className="gap-3 w-full h-auto justify-between items-center flex">
+                <label className="text-[#344054] font-medium text-base flex flex-col ">
+                  <span className="text-base font-medium text-[#344054]">
+                    Rate per month
+                  </span>
+                  <span className="text-sm font-normal text-[#667085]">
+                    {" "}
+                    This will be displayed on your profile.
+                  </span>
+                </label>
+                <Controller
+                  name="rate_per_month"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder="Enter rate per month"
+                      className="w-[512px]"
                     />
                   )}
                 />

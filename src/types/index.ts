@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode } from "react";
+import { ReactNode } from "react";
 
 export interface IRouteItem {
   path: string;
@@ -36,6 +36,7 @@ export interface IJob {
   open_seats: number;
   department: string;
   skills: string;
+  [key: string]: any;
 }
 export interface ISubmission {
   email: string;
@@ -48,4 +49,17 @@ export interface ISubmission {
   country: string;
   role: string;
   profile_image: string;
+}
+export interface IUser {
+  id: string;
+  name: string;
+  avatar: string;
+  email: string;
+  hiring_date: string;
+  role: string;
+  specialty: string;
+  department: string;
+  phone_number: string;
+  rate_per_month: number;
+  [key: string]: any;
 }

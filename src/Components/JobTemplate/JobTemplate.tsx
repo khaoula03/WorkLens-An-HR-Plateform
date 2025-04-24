@@ -1,11 +1,12 @@
 import { Controller, useForm } from "react-hook-form";
 import { FC } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { addJob } from "../../api/addJob";
+
 import DragBox from "../DragBox/DragBox";
 import dayjs from "dayjs";
 
 import { DatePicker } from "antd";
+import { updateJob } from "../../api/updateJob";
 
 interface ITemplate {
   title: "Create" | "Update";
@@ -16,7 +17,7 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle }) => {
   const queryClient = useQueryClient();
 
   const { mutate } = useMutation({
-    mutationFn: addJob,
+    mutationFn: updateJob,
     onSuccess: () => {
       queryClient.invalidateQueries(["jobs"]);
     },

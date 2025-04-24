@@ -1,10 +1,46 @@
 import { message } from "antd";
 import supabase from "../../supabaseClient";
+import dayjs from "dayjs";
+import { IUser } from "../types";
 
-export const updateUser = async (updatedUser) => {
-  console.log("updatedUser:", updatedUser);
-  const { id, ...updatedData } = updatedUser;
+export const updateUser = async (updatedUser: IUser) => {
+  const { id, ...formValues } = updatedUser;
 
+  //fetch original data for comparison
+  const { data: user, error: fetchError } = await supabase
+    .from("users")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (fetchError || !user) {
+    message.error("Failed to fetch current user data.");
+    return { data: null, error: fetchError };
+  }
+
+  // only take non empty fields and changed data
+  const updatedData = {};
+
+  for (const key in formValues) {
+    const value = formValues[key];
+
+    const isEmpty = value === "" || value === null || value === undefined;
+
+    const isChanged = value !== user[key];
+
+    if (isChanged && !isEmpty) {
+      updatedData[key] =
+        key === "hiring_date" ? dayjs(value).format("YYYY-MM-DD") : value; //to make sure if the field is hiring_date its value to be formatted first
+    }
+  }
+
+  // cancel if no changes to be submitted
+  if (Object.keys(updatedData).length === 0) {
+    message.error("No changes to update.");
+    return { data: null, error: null };
+  }
+
+  //send the updated data
   const { data, error } = await supabase
     .from("users")
     .update(updatedData)
@@ -13,8 +49,9 @@ export const updateUser = async (updatedUser) => {
 
   if (error) {
     message.error(error.message);
-    return { data: null, error }; // Return error if there is one
+    return { data: null, error };
   }
+
   message.success("User updated successfully!");
   return data;
 };

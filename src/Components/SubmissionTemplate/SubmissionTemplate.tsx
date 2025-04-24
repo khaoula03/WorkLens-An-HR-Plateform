@@ -139,7 +139,7 @@ const SubmissionTemplate = () => {
             {/*country*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base ">
-                country
+                Country
               </label>
               <input
                 {...register("country")}
