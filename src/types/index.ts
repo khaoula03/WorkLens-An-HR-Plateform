@@ -40,7 +40,7 @@ export interface IJob {
 }
 export interface ISubmission {
   email: string;
-  name: string;
+  full_name: string;
   resume: string;
   letter: string;
   bio: string;
@@ -49,6 +49,7 @@ export interface ISubmission {
   country: string;
   role: string;
   profile_image: string;
+  portfolio: URL;
 }
 export interface IUser {
   id: string;

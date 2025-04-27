@@ -10,27 +10,16 @@ export const approveSubmission = async (submissionId: string) => {
   if (error) {
     throw new Error(error.message);
   }
-  // Fetch the applicant's email from the job_submissions table
-  const { data: submission, error: fetchError } = await supabase
-    .from("job_submissions")
-    .select("email")
-    .eq("id", submissionId)
-    .single();
-  console.log(submission);
-
-  if (fetchError) {
-    throw new Error(fetchError.message);
-  }
-
-  const applicantEmail = submission.email;
-
-  //update hiring_date in users table (using the applicant's email)
-  const { error: updateUserError } = await supabase
+};
+export const updateUserInfo = async (email: string, data) => {
+  const { error } = await supabase
     .from("users")
-    .update({ hiring_date: new Date().toISOString() })
-    .eq("email", applicantEmail);
+    .update({
+      hiring_date: data.hiring_date,
+      department: data.department,
+      rate_per_month: data.rate_per_month,
+    })
+    .eq("email", email);
 
-  if (updateUserError) {
-    throw new Error(updateUserError.message);
-  }
+  if (error) throw error;
 };

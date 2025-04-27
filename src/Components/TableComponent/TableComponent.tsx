@@ -1,13 +1,12 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GetSubmissionsById } from "../../api/getSubmissions";
 import { Table, Tag, Spin, Empty, Pagination, message } from "antd";
 import AvatarIcon from "../../assets/icons/avatar.png";
-import {
-  CheckCircleTwoTone,
-  CloseCircleTwoTone,
-  EyeOutlined,
-} from "@ant-design/icons";
+import view from "../../assets/icons/view.png";
+import approve from "../../assets/icons/approve.png";
+import reject from "../../assets/icons/reject.png";
+import dayjs from "dayjs";
 import { useState } from "react";
 import TableTitle from "../TableTitle/TableTitle";
 import PopUp from "../PopUp/PopUp";
@@ -83,14 +82,14 @@ const TableComponent = () => {
       title: "Name",
       dataIndex: "full_name",
       key: "full_name",
-      align: "center",
-      width: 180,
+      align: "start",
+      width: 400,
       render: (text, record) => (
         <div className="flex gap-6 items-center min-w-fit">
           <img
             src={record?.avatar || AvatarIcon}
             alt="avatar"
-            className="min-w-14 h-14 rounded-[50%] object-cover"
+            className="min-w-10 h-10 rounded-full object-cover"
           />
           <div className="flex flex-col ">
             <p className="font-semibold">{record?.name}</p>
@@ -103,30 +102,29 @@ const TableComponent = () => {
       title: "Email",
       dataIndex: "email",
       key: "email",
-      align: "center",
+      align: "start",
       width: 180,
     },
     {
       title: "Phone Number",
       dataIndex: "phone_number",
       key: "phone_number",
-      align: "center",
+      align: "start",
       width: 180,
     },
-
     {
       title: "Submitted At",
       dataIndex: "created_at",
       key: "created_at",
-      align: "center",
+      align: "start",
       width: 180,
-      render: (date: string) => new Date(date).toLocaleString(),
+      render: (date: string) => dayjs(date).format("YYYY-MM-DD"),
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      align: "center",
+      align: "start",
       width: 180,
       render: (status: string) => (
         <Tag
@@ -148,18 +146,22 @@ const TableComponent = () => {
       align: "center",
       width: 180,
       render: (text, record) => (
-        <div className="flex gap-2 items-center justify-center">
-          <EyeOutlined className="text-xl cursor-pointer" />
-          <CheckCircleTwoTone
-            twoToneColor="#52c41a"
+        <div className="flex items-center justify-center ">
+          <Link to={`/submissions/${record.id}`}>
+            <img src={view} />
+          </Link>
+          <button
             className="text-xl cursor-pointer"
             onClick={() => showModal(record, "approved")}
-          />
-          <CloseCircleTwoTone
-            twoToneColor="#ff4d4f"
+          >
+            <img src={approve} />
+          </button>
+          <button
             className="text-xl cursor-pointer"
             onClick={() => showModal(record, "delete")}
-          />
+          >
+            <img src={reject} />
+          </button>
         </div>
       ),
     },

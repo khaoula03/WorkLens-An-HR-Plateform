@@ -2,7 +2,7 @@ import RegistrationsTable from "../../Components/RegistrationsTable/Registration
 
 const Registrations = () => {
   return (
-    <div className="mt-[38px]">
+    <div className="mt-[38px] ">
       <RegistrationsTable />
     </div>
   );

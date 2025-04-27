@@ -3,13 +3,12 @@ import { updateUser } from "../../api/updateUser";
 import { Controller, useForm } from "react-hook-form";
 import dayjs from "dayjs";
 import { DatePicker, Input, Select } from "antd";
-import { useUserRole } from "../../api/getUser";
 import ProfileImage from "../../Components/ProfileImage/ProfileImage";
 import { useEffect, useState } from "react";
 import supabase from "../../../supabaseClient";
 import { DEPARTMENTS } from "../../Constants/Departments/Departments";
 
-const TemplateForm = () => {
+const TemplateForm = ({ role }) => {
   const [userId, setUserId] = useState<string | null>(null);
   useEffect(() => {
     const getUserId = async () => {
@@ -47,10 +46,10 @@ const TemplateForm = () => {
     mutate(formattedData);
     reset();
   };
-  const { role } = useUserRole();
+
   return (
     <div>
-      <div className="w-full h-auto flex pb-12 gap-6 flex-col">
+      <div className="w-[100%] h-auto flex pb-12 gap-6 flex-col">
         <header className="w-full h-auto flex gap-6 ">
           <section className="w-full  h-auto gap[10px] flex ">
             <div className="w-full h-auto gap-4 flex flex-col justify-between">
@@ -246,7 +245,7 @@ const TemplateForm = () => {
               </div>
             )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-            {/*hiring date*/}
+            {/*rate per month*/}
             {role === "admin" && (
               <div className="gap-3 w-full h-auto justify-between items-center flex">
                 <label className="text-[#344054] font-medium text-base flex flex-col ">
@@ -271,7 +270,6 @@ const TemplateForm = () => {
                 />
               </div>
             )}
-            <hr className="w-full h-[1px] bg-[#EAECF0]" />
             <footer className="w-full h-auto flex gap-[20px] justify-end items-center">
               <div className="flex w-auto h-auto gap-3">
                 <button

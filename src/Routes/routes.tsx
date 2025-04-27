@@ -16,7 +16,7 @@ import EditJob from "../views/EditJob/EditJob";
 import AdminGuard from "../Guards/AdminGuard";
 import ProfileSettings from "../views/ProfileSettings/ProfileSettings";
 import CreateSubmission from "../views/CreateSubmission/CreateSubmission";
-import Submission from "../Components/Submission/Submission";
+
 import AuthGuard from "../Guards/AuthGuard";
 import EmployeeDetails from "../views/EmployeeDetails/EmployeeDetails";
 
@@ -47,7 +47,7 @@ export const routes: IRouteItem[] = [
     Guards: AdminGuard,
   },
   {
-    path: "/employees/:id",
+    path: "/employee/:id",
     element: <EmployeeDetails />,
     layout: MainLayout,
     Guards: AdminGuard,
@@ -62,6 +62,7 @@ export const routes: IRouteItem[] = [
     path: "/registrations",
     element: <Registrations />,
     layout: MainLayout,
+    Guards: AdminGuard, //later it will be employee guard ...
   },
   {
     path: "/leaves",
@@ -97,11 +98,11 @@ export const routes: IRouteItem[] = [
     path: "/create_submission/:id",
     element: <CreateSubmission />,
     layout: MainLayout,
-    Guards: AdminGuard,
+    Guards: AuthGuard,
   },
   {
     path: "/submissions/:id",
-    element: <Submission />,
+    element: <EmployeeDetails />,
     layout: MainLayout,
     Guards: AdminGuard,
   },

@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from "react";
+import React, { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/icons/logo.png";
 import Home from "../assets/icons/homeLogo.png";
@@ -17,7 +17,7 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
   const HeaderTitle = location.state?.title;
 
   return (
-    <div className="flex w-full h-screen max-w-[1440px]">
+    <div className="flex w-full h-screen">
       <section className="max-w-[243px] h-screen fixed top-0 left-0 bg-[#FCFCFD] flex flex-col ">
         <div className="flex flex-col justify-between w-full h-screen ">
           <nav className="flex flex-col justify-between w-full h-auto pt-8 gap-6">

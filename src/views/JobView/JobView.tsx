@@ -118,8 +118,12 @@ const JobView = () => {
         ) : (
           <>
             {selectedDepartment
-              ? FilteredJobs?.map((job) => <JobCard key={job.id} job={job} />) //if selectedDepartment exists
-              : AllJobs?.map((job) => <JobCard key={job.id} job={job} />)}
+              ? FilteredJobs?.map((job) => (
+                  <JobCard key={job.id} job={job} role={role} />
+                )) //if selectedDepartment exists
+              : AllJobs?.map((job) => (
+                  <JobCard key={job.id} job={job} role={role} />
+                ))}
           </>
         )}
       </div>

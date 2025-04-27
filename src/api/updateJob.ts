@@ -1,19 +1,56 @@
 import { message } from "antd";
 import supabase from "../../supabaseClient";
+import dayjs from "dayjs";
 
 export const updateJob = async (updatedJob) => {
-  const { id, ...updatedData } = updatedJob;
+  const { id, ...formValues } = updatedJob;
 
-  const { data, error } = await supabase
+  //fetch original data for comparison
+  const { data: job, error: fetchError } = await supabase
     .from("Jobs")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (fetchError || !job) {
+    message.error("Failed to fetch current job data.");
+    return { data: null, error: fetchError };
+  }
+
+  // only take non empty fields and changed data
+  const updatedData = {};
+
+  for (const key in formValues) {
+    const value = formValues[key];
+
+    const isEmpty = value === "" || value === null || value === undefined;
+
+    const isChanged = value !== job[key];
+
+    if (isChanged && !isEmpty) {
+      updatedData[key] =
+        key === "deadline" ? dayjs(value).format("YYYY-MM-DD") : value; //to make sure if the field is deadline its value to be formatted first
+    }
+  }
+
+  // cancel if no changes to be submitted
+  if (Object.keys(updatedData).length === 0) {
+    message.error("No changes to update.");
+    return { data: null, error: null };
+  }
+
+  //send the updated data
+  const { data, error } = await supabase
+    .from("users")
     .update(updatedData)
     .eq("id", id)
     .select();
 
   if (error) {
     message.error(error.message);
-    return { data: null, error }; // Return error if there is one
+    return { data: null, error };
   }
-  message.success("Job updated successfully!");
+
+  message.success("User updated successfully!");
   return data;
 };

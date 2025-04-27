@@ -1,18 +1,20 @@
-import { useForm } from "react-hook-form";
-
+import { Controller, useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
-
 import ProfileImage from "../ProfileImage/ProfileImage";
 import { addSubmission } from "../../api/addSubmission";
 import UploadResume from "../UploadResume/UploadResume";
 import UploadLetter from "../UploadLetter/UploadLetter";
-import { useParams } from "react-router-dom";
-import { message } from "antd";
+import { data, useParams } from "react-router-dom";
+import { Input, message, Select } from "antd";
+import TimezoneSelect, { type ITimezone } from "react-timezone-select";
+import { COUNTRIES } from "../../Constants/Countries/Countries";
+import { useEffect, useState } from "react";
+import TextArea from "antd/es/input/TextArea";
+import supabase from "../../../supabaseClient";
 
 const SubmissionTemplate = () => {
   //get the id from the url
   const { id } = useParams<{ id: string }>();
-
   const { mutate } = useMutation({
     mutationFn: addSubmission,
     onSuccess: () => {
@@ -22,14 +24,12 @@ const SubmissionTemplate = () => {
       message.error(error.message);
     },
   });
-
   const {
-    register,
+    control,
     handleSubmit,
     formState: { errors },
     reset,
   } = useForm();
-
   const onSubmit = (data) => {
     if (!id) return;
     const submissionData = {
@@ -39,7 +39,9 @@ const SubmissionTemplate = () => {
     mutate(submissionData);
     reset();
   };
-
+  const [selectedTimezone, setSelectedTimezone] = useState<ITimezone>(
+    Intl.DateTimeFormat().resolvedOptions().timeZone
+  );
   return (
     <div>
       <div className="w-full h-auto flex  pb-12 gap-6 flex-col">
@@ -59,33 +61,52 @@ const SubmissionTemplate = () => {
             onSubmit={handleSubmit(onSubmit)}
             className=" flex flex-col gap-3 w-full h-auto justify-between items-center "
           >
-            {/*title*/}
+            {/*name*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
-              <label className="text-[#344054] font-medium text-base ">
-                Full Name
+              <label className="text-[#344054] font-medium text-base flex flex-col ">
+                <span className="text-base font-medium text-[#344054]">
+                  Name
+                </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  {" "}
+                  Enter Your full name
+                </span>
               </label>
-              <input
-                {...register("full_name")}
+              <Controller
                 name="full_name"
-                type="text"
-                placeholder="Enter your full name"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter your full name"
+                    className="w-[512px]"
+                  />
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*email*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base flex flex-col ">
                 <span className="text-base font-medium text-[#344054]">
-                  Email address
+                  Email
+                </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  {" "}
+                  Enter Your email
                 </span>
               </label>
-              <input
-                {...register("email")}
+              <Controller
                 name="email"
-                placeholder="enter your email"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Type your email"
+                    className="w-[512px]"
+                  />
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*phone*/}
@@ -95,12 +116,17 @@ const SubmissionTemplate = () => {
                   Phone Number
                 </span>
               </label>
-              <input
-                {...register("phone_number")}
+              <Controller
                 name="phone_number"
-                placeholder="enter your phone number"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Type your number"
+                    className="w-[512px]"
+                  />
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*upload job pic*/}
@@ -120,33 +146,56 @@ const SubmissionTemplate = () => {
               {/*<Uploadfile setFileUrl={setFileUrl} />*/}
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-            {/*role*/}
+            {/*job*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base flex flex-col ">
                 <span className="text-base font-medium text-[#344054]">
-                  Role
+                  Job
                 </span>
               </label>
-              <input
-                {...register("role")}
-                name="role"
-                placeholder="role"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+              <Controller
+                name="job"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Your job"
+                    className="w-[512px]"
+                  />
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-
-            {/*country*/}
+            {/*Country*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
-              <label className="text-[#344054] font-medium text-base ">
-                Country
+              <label className="text-[#344054] font-medium text-base flex flex-col ">
+                <span className="text-base font-medium text-[#344054]">
+                  Country
+                </span>
               </label>
-              <input
-                {...register("country")}
+              <Controller
                 name="country"
-                placeholder="choose country"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    showSearch
+                    placeholder="Choose a country"
+                    className="w-[512px]"
+                    onChange={(value) => field.onChange(value)}
+                    value={field.value}
+                  >
+                    {COUNTRIES.map((country) => (
+                      <Select.Option key={country.name} value={country.name}>
+                        {" "}
+                        {/* Use country.name */}
+                        <span className={`fi ${country.flagClass}`}></span>{" "}
+                        {country.name} {/* Optional flag display */}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*timezone*/}
@@ -154,13 +203,20 @@ const SubmissionTemplate = () => {
               <label className="text-[#344054] font-medium text-base ">
                 Timezone
               </label>
-              <input
-                {...register("time_zone")}
-                name="time_zone"
-                type="text"
-                placeholder="time zone"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></input>
+              <div className="select-wrapper">
+                <Controller
+                  name="time_zone"
+                  control={control}
+                  render={({ field }) => (
+                    <TimezoneSelect
+                      {...field}
+                      value={field.value}
+                      onChange={field.onChange}
+                      className="w-[512px]"
+                    />
+                  )}
+                />
+              </div>
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*bio*/}
@@ -169,13 +225,22 @@ const SubmissionTemplate = () => {
                 <span className="text-base font-medium text-[#344054]">
                   Bio
                 </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  {" "}
+                  Write a short bio about yourself
+                </span>
               </label>
-              <textarea
-                {...register("bio")}
+              <Controller
                 name="bio"
-                placeholder="bio"
-                className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
-              ></textarea>
+                control={control}
+                render={({ field }) => (
+                  <TextArea
+                    {...field}
+                    placeholder="Bio"
+                    className="w-[512px]"
+                  />
+                )}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*upload resume*/}
@@ -192,7 +257,6 @@ const SubmissionTemplate = () => {
               <div className="w-[428px] h-auto rounded-lg ">
                 <UploadResume />
               </div>
-              {/*<Uploadfile setFileUrl={setFileUrl} />*/}
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*upload letter*/}
@@ -209,10 +273,8 @@ const SubmissionTemplate = () => {
               <div className="w-[428px] h-auto rounded-lg ">
                 <UploadLetter />
               </div>
-              {/*<Uploadfile setFileUrl={setFileUrl} />*/}
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-
             <footer className="w-full h-auto flex gap-[20px] justify-end items-center">
               <div className="flex w-auto h-auto gap-3">
                 <button

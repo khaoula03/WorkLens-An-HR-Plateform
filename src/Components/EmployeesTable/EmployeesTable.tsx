@@ -1,21 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
-import { Table, Spin, Empty, Pagination, message } from "antd";
+import { Table, Spin, Empty, Pagination, message, Button } from "antd";
 import AvatarIcon from "../../assets/icons/avatar.png";
-
 import { useState } from "react";
-
 import PopUp from "../PopUp/PopUp";
-
 import { getAllUsers } from "../../api/getUser";
 import { deleteUser } from "../../api/deleteUser";
 import { Link } from "react-router-dom";
+import { FcFullTrash } from "react-icons/fc";
 
 const EmployeesTable = () => {
   const queryClient = useQueryClient();
 
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 8;
+  const pageSize = 5;
 
   const { data: users, isLoading } = useQuery({
     queryKey: ["users"],
@@ -25,6 +22,7 @@ const EmployeesTable = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [actionType, setActionType] = useState("");
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
   const handleConfirm = () => {
     if (!selectedUser?.id) {
@@ -60,9 +58,36 @@ const EmployeesTable = () => {
     setIsModalVisible(false); // Close the modal
   };
 
+  const handleRowSelectionChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys);
+  };
+
+  const handleDeleteSelected = () => {
+    if (selectedRowKeys.length === 0) {
+      message.error("No users selected to delete.");
+      return;
+    }
+    selectedRowKeys.forEach((id) => {
+      DeleteUser.mutate(id);
+    });
+  };
+
   const columns = [
     {
-      title: "Name",
+      title: (
+        <>
+          <span>Name</span>
+          {selectedRowKeys.length > 0 && (
+            <Button
+              onClick={handleDeleteSelected}
+              className="ml-4 bg-[#F9F5FF] border p-4 rounded-lg text-color-primary font-medium"
+            >
+              <FcFullTrash />
+              Delete
+            </Button>
+          )}
+        </>
+      ),
       dataIndex: "full_name",
       key: "full_name",
       align: "start",
@@ -74,7 +99,7 @@ const EmployeesTable = () => {
             alt="avatar"
             className="min-w-10 h-10 rounded-full object-cover"
           />
-          <div className="flex flex-col ">
+          <div className="flex flex-col">
             <p className="font-semibold">{record?.name}</p>
             <p> {text}</p>
           </div>
@@ -103,15 +128,15 @@ const EmployeesTable = () => {
       align: "center",
       width: 180,
       render: (text, record) => (
-        <div className="flex items-  justify-center">
-          <Link to={`/employees/${record.id}`}>
-            <img src="src\assets\icons\view.png" />
+        <div className="flex items-center justify-center">
+          <Link to={`/employee/${record.id}`}>
+            <img src="src/assets/icons/view.png" alt="view" />
           </Link>
           <button
             className="text-xl cursor-pointer"
             onClick={() => showModal(record, "delete")}
           >
-            <img src="src\assets\icons\reject.png" />
+            <img src="src/assets/icons/reject.png" alt="delete" />
           </button>
         </div>
       ),
@@ -124,14 +149,19 @@ const EmployeesTable = () => {
   );
   const totalUsers = users?.length;
 
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: handleRowSelectionChange,
+  };
+
   if (isLoading) return <Spin />;
 
   return users && users.length > 0 ? (
     <>
       <div className="flex flex-col gap-4">
         <div className="flex gap-10 items-center">
-          <p className="text-3xl font-semibold">All Users </p>
-          <p className="text-xl  shadow-sm py-2 px-6 text-color-primary font-semibold rounded-full bg-[#F9F5FF]">
+          <p className="text-3xl font-semibold">All Users</p>
+          <p className="text-xl shadow-sm py-2 px-6 text-color-primary font-semibold rounded-full bg-[#F9F5FF]">
             {totalUsers} Users
           </p>
         </div>
@@ -140,7 +170,7 @@ const EmployeesTable = () => {
           dataSource={paginatedData}
           rowKey="id"
           pagination={false}
-          rowSelection={{ type: "checkbox" }}
+          rowSelection={rowSelection}
         />
       </div>
 
