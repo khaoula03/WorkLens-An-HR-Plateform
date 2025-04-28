@@ -1,5 +1,5 @@
 import { Modal } from "antd";
-import trash from "../../assets/icons/trash.png";
+import trash from "../../assets/icons/trash.svg";
 import yes from "../../assets/icons/yes.png";
 
 const PopUp = ({ open, onOk, onCancel, actionType }) => {
@@ -29,8 +29,16 @@ const PopUp = ({ open, onOk, onCancel, actionType }) => {
         }}
       >
         <div className="flex flex-col gap-4">
-          {actionType === "delete" && <img src={trash} className="w-10 h-10" />}
-          {actionType === "approved" && <img src={yes} className="w-10 h-10" />}
+          {actionType === "delete" && (
+            <div className="bg-white absolute -top-[3rem] right-[50%] translate-x-1/2 rounded-[50%] w-20 h-20 flex justify-center items-center ">
+              <img src={trash} alt="trash icon" className="w-16" />
+            </div>
+          )}
+          {actionType === "approved" && (
+            <div className="bg-white absolute -top-[3rem] right-[50%] translate-x-1/2 rounded-[50%] w-20 h-20 flex justify-center items-center ">
+              <img src={yes} alt="accept icon" className="w-12" />
+            </div>
+          )}
           <p>
             Are you sure you want to{" "}
             {actionType === "delete" ? "delete" : "accept"} this submission?

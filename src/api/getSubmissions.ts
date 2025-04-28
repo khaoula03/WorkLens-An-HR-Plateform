@@ -4,7 +4,16 @@ import supabase from "../../supabaseClient";
 export const GetSubmissionsById = async (jobId: string) => {
   const { data, error } = await supabase
     .from("job_submissions")
-    .select("*")
+    .select(
+      `
+      *,
+      job:jobId (
+        id,
+        title,
+        department
+      )
+    `
+    )
     .eq("jobId", jobId);
   if (error) message.error(error.message);
   return data;

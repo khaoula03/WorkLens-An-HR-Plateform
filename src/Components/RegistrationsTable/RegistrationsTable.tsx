@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAllSubmissions } from "../../api/getSubmissions";
-import { Table, Tag, Spin, Empty, Pagination, message, Button } from "antd";
+import {
+  Table,
+  Tag,
+  Spin,
+  Empty,
+  Pagination,
+  message,
+  Button,
+  Select,
+} from "antd";
 import AvatarIcon from "../../assets/icons/avatar.png";
 import empty from "../../assets/icons/empty.png";
 import { useState } from "react";
@@ -12,6 +21,7 @@ import { Link } from "react-router-dom";
 import dayjs from "dayjs";
 import ApproveModal from "../ApproveModal/ApproveModal";
 import { FcFullTrash } from "react-icons/fc";
+import { getAllJobs } from "../../api/getJobs";
 
 const RegistrationsTable = () => {
   const queryClient = useQueryClient();
@@ -21,13 +31,23 @@ const RegistrationsTable = () => {
     queryKey: ["submissions"],
     queryFn: getAllSubmissions,
   });
+  const { data: jobs, isLoading: isJobsLoading } = useQuery({
+    queryKey: ["jobs"],
+    queryFn: getAllJobs,
+  });
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [currentSubmission, setCurrentSubmission] = useState(null);
   const [actionType, setActionType] = useState("");
   const [isApproveModalVisible, setIsApproveModalVisible] = useState(false);
   const [ApproveLoading, setApproveLoading] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [selectedJob, setSelectedJob] = useState<string>("All");
+  const [selectedDepartment, setSelectedDepartment] = useState<string>("All");
 
+  const handleJobChange = (value: string) => {
+    setSelectedJob(value);
+    setCurrentPage(1);
+  };
   const handleConfirm = () => {
     if (!currentSubmission?.id) {
       message.error("No submission selected");
@@ -206,15 +226,30 @@ const RegistrationsTable = () => {
       ),
     },
   ];
+  const enrichedSubmissions = submissions?.map((sub) => {
+    const jobMatch = jobs?.find((job) => job.title === sub.job);
+    return {
+      ...sub,
+      department: jobMatch?.department || "Unknown",
+    };
+  });
+  const filteredSubmissions = enrichedSubmissions
+    ?.filter(
+      (sub) =>
+        selectedDepartment === "All" || sub.department === selectedDepartment
+    )
+    ?.filter((sub) => selectedJob === "All" || sub.job === selectedJob);
 
-  const paginatedData = submissions?.slice(
+  const paginatedData = filteredSubmissions?.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
+
   const rowSelection = {
     selectedRowKeys,
     onChange: handleRowSelectionChange,
   };
+  const departments = Array.from(new Set(jobs?.map((job) => job.department)));
 
   if (isLoading) return <Spin />;
 
@@ -222,6 +257,44 @@ const RegistrationsTable = () => {
     <>
       <div className="flex flex-col gap-4 overflow-x-auto">
         <TableTitle totalSubmissions={submissions.length} />
+        <div className="flex items-center">
+          <div className="flex items-center gap-4 ml-auto">
+            <span className="font-semibold text-lg">Filter by Department:</span>
+            <Select
+              showSearch
+              value={selectedDepartment}
+              onChange={(value) => {
+                setSelectedDepartment(value);
+                setCurrentPage(1);
+              }}
+              style={{ width: 200 }}
+              placeholder="Select Department"
+            >
+              <Select.Option value="All">All</Select.Option>
+              {departments.map((department, index) => (
+                <Select.Option key={index} value={department}>
+                  {department}
+                </Select.Option>
+              ))}
+            </Select>
+            <span className="font-semibold text-lg">Filter by Job:</span>
+            <Select
+              showSearch
+              value={selectedJob}
+              onChange={handleJobChange}
+              style={{ width: 200 }}
+              placeholder="Select Job"
+              loading={isJobsLoading}
+            >
+              <Select.Option value="All">All</Select.Option>
+              {jobs?.map((job) => (
+                <Select.Option key={job.id} value={job.title}>
+                  {job.title}
+                </Select.Option>
+              ))}
+            </Select>
+          </div>
+        </div>
         <Table
           columns={columns}
           dataSource={paginatedData}

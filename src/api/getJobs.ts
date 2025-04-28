@@ -6,7 +6,7 @@ import { IJob } from "../types";
 export const getAllJobs = async () => {
   const { data, error } = await supabase
     .from("Jobs")
-    .select("id,title,description,deadline,job_image");
+    .select("id,title,description,deadline,job_image,department");
   if (error) message.error(error.message);
   return data;
 };

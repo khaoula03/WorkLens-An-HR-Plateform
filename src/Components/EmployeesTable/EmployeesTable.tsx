@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Table, Spin, Empty, Pagination, message, Button } from "antd";
+import { Table, Spin, Empty, Pagination, message, Button, Select } from "antd";
 import AvatarIcon from "../../assets/icons/avatar.png";
 import { useState } from "react";
 import PopUp from "../PopUp/PopUp";
@@ -7,6 +7,8 @@ import { getAllUsers } from "../../api/getUser";
 import { deleteUser } from "../../api/deleteUser";
 import { Link } from "react-router-dom";
 import { FcFullTrash } from "react-icons/fc";
+import { DEPARTMENTS } from "../../Constants/Departments/Departments";
+import { getAllJobs } from "../../api/getJobs";
 
 const EmployeesTable = () => {
   const queryClient = useQueryClient();
@@ -18,31 +20,37 @@ const EmployeesTable = () => {
     queryKey: ["users"],
     queryFn: getAllUsers,
   });
-
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [actionType, setActionType] = useState("");
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [selectedDepartment, setSelectedDepartment] = useState<string>("All");
+  const [selectedJob, setSelectedJob] = useState<string>("All");
+
+  const handleDepartmentChange = (value: string) => {
+    setSelectedDepartment(value);
+    setCurrentPage(1); // reset the table to the first page upon filtering
+  };
+  const handleJobChange = (value: string) => {
+    setSelectedJob(value);
+    setCurrentPage(1);
+  };
 
   const handleConfirm = () => {
     if (!selectedUser?.id) {
       message.error("No user selected");
       return;
     }
-
     if (actionType === "delete") {
       DeleteUser.mutate(selectedUser.id);
     }
-
     setIsModalVisible(false); // Close the modal after action
   };
-
   const showModal = (user, action) => {
     setSelectedUser(user);
     setActionType(action);
     setIsModalVisible(true);
   };
-
   const DeleteUser = useMutation({
     mutationFn: deleteUser,
     onSuccess: () => {
@@ -52,6 +60,10 @@ const EmployeesTable = () => {
     onError: (error) => {
       message.error(error.message);
     },
+  });
+  const { data: jobs, isLoading: isJobsLoading } = useQuery({
+    queryKey: ["jobs"],
+    queryFn: getAllJobs,
   });
 
   const handleCancel = () => {
@@ -143,11 +155,19 @@ const EmployeesTable = () => {
     },
   ];
 
-  const paginatedData = users?.slice(
+  const filteredUsers = users
+    ?.filter(
+      (user) =>
+        selectedDepartment === "All" || user.department === selectedDepartment
+    )
+    ?.filter((user) => selectedJob === "All" || user.specialty === selectedJob);
+
+  const paginatedData = filteredUsers?.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
-  const totalUsers = users?.length;
+
+  const totalUsers = filteredUsers?.length;
 
   const rowSelection = {
     selectedRowKeys,
@@ -164,6 +184,41 @@ const EmployeesTable = () => {
           <p className="text-xl shadow-sm py-2 px-6 text-color-primary font-semibold rounded-full bg-[#F9F5FF]">
             {totalUsers} Users
           </p>
+        </div>
+        <div className="flex items-center">
+          <div className="flex items-center gap-4 ml-auto">
+            <span className="font-semibold text-lg">Filter by Department:</span>
+            <Select
+              showSearch
+              value={selectedDepartment}
+              onChange={handleDepartmentChange}
+              style={{ width: 200 }}
+              placeholder="Select Department"
+            >
+              <Select.Option value="All">All</Select.Option>
+              {DEPARTMENTS.map((department, index) => (
+                <Select.Option key={index} value={department}>
+                  {department}
+                </Select.Option>
+              ))}
+            </Select>
+            <span className="font-semibold text-lg">Filter by Job:</span>
+            <Select
+              showSearch
+              value={selectedJob}
+              onChange={handleJobChange}
+              style={{ width: 200 }}
+              placeholder="Select Job"
+              loading={isJobsLoading}
+            >
+              <Select.Option value="All">All</Select.Option>
+              {jobs?.map((job) => (
+                <Select.Option key={job.id} value={job.title}>
+                  {job.title}
+                </Select.Option>
+              ))}
+            </Select>
+          </div>
         </div>
         <Table
           columns={columns}
