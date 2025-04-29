@@ -226,6 +226,7 @@ const EmployeesTable = () => {
           rowKey="id"
           pagination={false}
           rowSelection={rowSelection}
+          scroll={{ x: "500" }}
         />
       </div>
 

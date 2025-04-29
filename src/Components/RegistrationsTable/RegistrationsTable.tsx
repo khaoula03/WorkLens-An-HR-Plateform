@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAllSubmissions } from "../../api/getSubmissions";
+import {
+  getAllSubmissions,
+  getSubmissionsByStatus,
+} from "../../api/getSubmissions";
 import {
   Table,
   Tag,
@@ -35,6 +38,17 @@ const RegistrationsTable = () => {
     queryKey: ["jobs"],
     queryFn: getAllJobs,
   });
+  const [clickedButton, setClickedButton] = useState<
+    "View All" | "Approved" | "Pending"
+  >("View All");
+  const { data: statusFilteredData, isLoading: isFilteredLoading } = useQuery({
+    queryKey: ["submissions", clickedButton],
+    queryFn: () => {
+      if (clickedButton === "View All") return getAllSubmissions();
+      return getSubmissionsByStatus(clickedButton);
+    },
+    enabled: ["View All", "Approved", "Pending"].includes(clickedButton),
+  });
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [currentSubmission, setCurrentSubmission] = useState(null);
   const [actionType, setActionType] = useState("");
@@ -65,13 +79,11 @@ const RegistrationsTable = () => {
     }
     setIsModalVisible(false); // Close the modal after action
   };
-
   const showModal = (submission, action) => {
     setCurrentSubmission(submission);
     setActionType(action);
     setIsModalVisible(true);
   };
-
   const rejectSubmission = useMutation({
     mutationFn: deleteSubmission,
     onSuccess: () => {
@@ -82,7 +94,6 @@ const RegistrationsTable = () => {
       message.error(error.message);
     },
   });
-
   const acceptSubmission = useMutation({
     mutationFn: approveSubmission,
     onSuccess: () => {
@@ -106,7 +117,6 @@ const RegistrationsTable = () => {
       setApproveLoading(false);
     }
   };
-
   const handleCancel = () => {
     setIsModalVisible(false); // Close the modal
   };
@@ -122,7 +132,6 @@ const RegistrationsTable = () => {
       rejectSubmission.mutate(id);
     });
   };
-
   const columns = [
     {
       title: (
@@ -171,7 +180,6 @@ const RegistrationsTable = () => {
       align: "start",
       width: 180,
     },
-
     {
       title: "Submitted At",
       dataIndex: "created_at",
@@ -189,7 +197,7 @@ const RegistrationsTable = () => {
       render: (status: string) => (
         <Tag
           color={
-            status === "pending"
+            status === "Pending"
               ? "orange"
               : status === "Approved"
               ? "green"
@@ -226,7 +234,7 @@ const RegistrationsTable = () => {
       ),
     },
   ];
-  const enrichedSubmissions = submissions?.map((sub) => {
+  const enrichedSubmissions = statusFilteredData?.map((sub) => {
     const jobMatch = jobs?.find((job) => job.title === sub.job);
     return {
       ...sub,
@@ -239,27 +247,25 @@ const RegistrationsTable = () => {
         selectedDepartment === "All" || sub.department === selectedDepartment
     )
     ?.filter((sub) => selectedJob === "All" || sub.job === selectedJob);
-
   const paginatedData = filteredSubmissions?.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
-
   const rowSelection = {
     selectedRowKeys,
     onChange: handleRowSelectionChange,
   };
   const departments = Array.from(new Set(jobs?.map((job) => job.department)));
-
   if (isLoading) return <Spin />;
-
   return submissions && submissions.length > 0 ? (
     <>
       <div className="flex flex-col gap-4 overflow-x-auto">
         <TableTitle totalSubmissions={submissions.length} />
         <div className="flex items-center">
-          <div className="flex items-center gap-4 ml-auto">
-            <span className="font-semibold text-lg">Filter by Department:</span>
+          <div className="flex items-center gap-4 justify-end">
+            <span className="font-semibold text-lg text-color-primary">
+              Filter by Department:
+            </span>
             <Select
               showSearch
               value={selectedDepartment}
@@ -267,7 +273,7 @@ const RegistrationsTable = () => {
                 setSelectedDepartment(value);
                 setCurrentPage(1);
               }}
-              style={{ width: 200 }}
+              style={{ width: 150 }}
               placeholder="Select Department"
             >
               <Select.Option value="All">All</Select.Option>
@@ -277,12 +283,14 @@ const RegistrationsTable = () => {
                 </Select.Option>
               ))}
             </Select>
-            <span className="font-semibold text-lg">Filter by Job:</span>
+            <span className="font-semibold text-lg text-color-primary">
+              Filter by Job:
+            </span>
             <Select
               showSearch
               value={selectedJob}
               onChange={handleJobChange}
-              style={{ width: 200 }}
+              style={{ width: 180 }}
               placeholder="Select Job"
               loading={isJobsLoading}
             >
@@ -294,6 +302,45 @@ const RegistrationsTable = () => {
               ))}
             </Select>
           </div>
+        </div>
+        <div className="w-full h-auto gap-6 flex mt-4">
+          <button
+            onClick={() => {
+              setClickedButton("View All");
+            }}
+            className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
+              clickedButton === "View All"
+                ? "text-color-primary bg-[#F9F5FF]"
+                : "text-[#667085]"
+            }`}
+          >
+            <p>View All</p>
+          </button>
+          <button
+            onClick={() => {
+              setClickedButton("Approved");
+            }}
+            className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
+              clickedButton === "Approved"
+                ? "text-color-primary bg-[#F9F5FF]"
+                : "text-[#667085]"
+            }`}
+          >
+            <p>Approved</p>
+          </button>
+          <button
+            onClick={() => {
+              setClickedButton("Pending");
+              status = "pending";
+            }}
+            className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
+              clickedButton === "Pending"
+                ? "text-color-primary bg-[#F9F5FF]"
+                : "text-[#667085]"
+            }`}
+          >
+            <p>Pending</p>
+          </button>
         </div>
         <Table
           columns={columns}

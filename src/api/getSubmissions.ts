@@ -18,10 +18,40 @@ export const GetSubmissionsById = async (jobId: string) => {
   if (error) message.error(error.message);
   return data;
 };
-
+//get submisiion by status
+export const getSubmissionsByStatus = async (status: string) => {
+  const { data, error } = await supabase
+    .from("job_submissions")
+    .select("*")
+    .eq("status", status);
+  if (error) message.error(error.message);
+  return data;
+};
 //get all submissions
 export const getAllSubmissions = async () => {
   const { data, error } = await supabase.from("job_submissions").select("*");
   if (error) message.error(error.message);
+  return data;
+};
+//getting submissions of a certain user (by user)
+export const getSubmissionsByUser = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("User not authenticated");
+  }
+
+  const { data, error } = await supabase
+    .from("submissions")
+    .select("*")
+    .eq("user_id", user.id);
+
+  if (error) {
+    console.error(error);
+    throw new Error("Failed to fetch submissions");
+  }
+
   return data;
 };
