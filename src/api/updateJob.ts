@@ -1,9 +1,11 @@
 import { message } from "antd";
 import supabase from "../../supabaseClient";
 import dayjs from "dayjs";
+import { IJob } from "../types";
 
-export const updateJob = async (updatedJob) => {
+export const updateJob = async (updatedJob: IJob) => {
   const { id, ...formValues } = updatedJob;
+  console.log(" updateJob received:", updatedJob); //debugging
 
   //fetch original data for comparison
   const { data: job, error: fetchError } = await supabase
@@ -14,7 +16,7 @@ export const updateJob = async (updatedJob) => {
 
   if (fetchError || !job) {
     message.error("Failed to fetch current job data.");
-    return { data: null, error: fetchError };
+    return { job };
   }
 
   // only take non empty fields and changed data
@@ -41,7 +43,7 @@ export const updateJob = async (updatedJob) => {
 
   //send the updated data
   const { data, error } = await supabase
-    .from("users")
+    .from("Jobs")
     .update(updatedData)
     .eq("id", id)
     .select();

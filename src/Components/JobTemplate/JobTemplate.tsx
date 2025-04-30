@@ -1,26 +1,28 @@
 import { Controller, useForm } from "react-hook-form";
 import { FC } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import DragBox from "../DragBox/DragBox";
 import dayjs from "dayjs";
-
-import { DatePicker } from "antd";
+import { DatePicker, message } from "antd";
 import { updateJob } from "../../api/updateJob";
-
+import { addJob } from "../../api/addJob";
 interface ITemplate {
   title: "Create" | "Update";
   subtitle: "Create A New Job" | "Update Job";
+  jobId?: string | number;
 }
 
-const JobTemplate: FC<ITemplate> = ({ title, subtitle }) => {
+const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
   const queryClient = useQueryClient();
 
-  const { mutate } = useMutation({
+  const createMutation = useMutation({
+    mutationFn: addJob,
+    onSuccess: () => queryClient.invalidateQueries(["jobs"]),
+  });
+
+  const updateMutation = useMutation({
     mutationFn: updateJob,
-    onSuccess: () => {
-      queryClient.invalidateQueries(["jobs"]);
-    },
+    onSuccess: () => queryClient.invalidateQueries(["jobs", id]),
   });
 
   const {
@@ -34,13 +36,22 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle }) => {
   const onSubmit = (data) => {
     const formattedData = {
       ...data,
+      ...(jobId && { id: jobId }), // only include ID if it exists
       deadline: data.deadline
         ? dayjs(data.deadline).format("YYYY-MM-DD")
         : null,
     };
-
+    if (title === "Update" && !jobId) {
+      message.error("Missing job ID for update.");
+      return;
+    } else if (jobId) {
+      // Editing
+      updateMutation.mutate({ ...formattedData, id: jobId });
+    } else {
+      // Creating
+      createMutation.mutate(formattedData);
+    }
     console.log(formattedData);
-    mutate(formattedData);
     reset();
   };
 

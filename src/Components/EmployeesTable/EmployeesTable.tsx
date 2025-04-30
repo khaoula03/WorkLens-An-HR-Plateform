@@ -186,8 +186,10 @@ const EmployeesTable = () => {
           </p>
         </div>
         <div className="flex items-center">
-          <div className="flex items-center gap-4 ml-auto">
-            <span className="font-semibold text-lg">Filter by Department:</span>
+          <div className="flex items-center gap-4 ">
+            <span className="font-semibold text-lg text-color-primary">
+              Filter by Department:
+            </span>
             <Select
               showSearch
               value={selectedDepartment}
@@ -202,7 +204,9 @@ const EmployeesTable = () => {
                 </Select.Option>
               ))}
             </Select>
-            <span className="font-semibold text-lg">Filter by Job:</span>
+            <span className="font-semibold text-lg text-color-primary">
+              Filter by Job:
+            </span>
             <Select
               showSearch
               value={selectedJob}

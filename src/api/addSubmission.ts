@@ -3,6 +3,7 @@ import supabase from "../../supabaseClient";
 import { ISubmission } from "../types";
 
 export const addSubmission = async (newSubmission: ISubmission) => {
+  //make sure all fields are filled
   for (const [key, value] of Object.entries(newSubmission)) {
     if (value === null || value === undefined || value === "") {
       throw new Error(`Field "${key}" is required and cannot be empty.`);
