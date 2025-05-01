@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getAllJobs, GetJobByDepartment } from "../../api/getJobs";
 import { Spin } from "antd";
 import { useUserRole } from "../../api/getUser";
+import { getSubmissionsByUser } from "../../api/getSubmissions";
 
 const JobView = () => {
   const navigate = useNavigate();
@@ -28,6 +29,11 @@ const JobView = () => {
   const { data: FilteredJobs, isLoading: isFilteredJobsLoading } = useQuery({
     queryKey: ["jobs", selectedDepartment],
     queryFn: () => GetJobByDepartment(selectedDepartment),
+  });
+  // getting user's submissions
+  const { data: submissions, isLoading: isSubmissionsLoading } = useQuery({
+    queryKey: ["user_submissions"],
+    queryFn: getSubmissionsByUser,
   });
   const { role } = useUserRole();
 
@@ -112,17 +118,28 @@ const JobView = () => {
       <hr className="w-full h-[1px] bg-[#EAECF0]" />
 
       {/*job display*/}
-      <div className=" grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 justify-between  w-full h-auto">
+      <div className=" grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-between  w-full h-auto">
         {isLoading || isFilteredJobsLoading ? (
           <Spin />
         ) : (
           <>
             {selectedDepartment
               ? FilteredJobs?.map((job) => (
-                  <JobCard key={job.id} job={job} role={role} />
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    role={role}
+                    submissions={submissions}
+                  />
                 )) //if selectedDepartment exists
-              : AllJobs?.map((job) => (
-                  <JobCard key={job.id} job={job} role={role} />
+              : //else
+                AllJobs?.map((job) => (
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    role={role}
+                    submissions={submissions}
+                  />
                 ))}
           </>
         )}

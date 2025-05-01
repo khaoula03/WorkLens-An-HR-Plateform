@@ -20,20 +20,20 @@ const JobDetails = () => {
   >("Job Brief");
 
   //getting job details by id
-  const { data: job, isLoading: isJobsLoading } = useQuery({
+  const { data: job } = useQuery({
     queryKey: ["job", id],
     queryFn: () => GetJobsById(id),
   });
   console.log(job);
   //getting submissions by job id
-  const { data: submissions, isLoading: isSubmissionsLoading } = useQuery({
+  const { data: submissions } = useQuery({
     queryKey: ["submissions", id],
     queryFn: () => GetSubmissionsById(id),
     enabled: !!id && clickedButton === "Submissions",
   });
   const navigate = useNavigate();
-
   const { role } = useUserRole();
+  const hasApplied = submissions?.some((sub) => sub.jobId === job?.id);
 
   return (
     <div className="w-full h-full flex flex-col gap-8  pb-12  ">
@@ -135,9 +135,10 @@ const JobDetails = () => {
                 color="purple"
                 variant="filled"
                 className="w-[112px]"
-                onClick={() => navigate(`/create_submission/${job.id}`)}
+                onClick={() => navigate(`/create_submission/${job?.id}`)}
+                disabled={hasApplied}
               >
-                Apply
+                {hasApplied ? "Already Applied" : "Apply"}
               </Button>
             </div>
           </div>

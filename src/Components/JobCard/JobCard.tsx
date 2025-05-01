@@ -1,35 +1,40 @@
 import { Link } from "react-router-dom";
 import { deleteJob } from "../../api/deleteJob";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import editIcon from "../../assets/icons/jobCard/edit.png";
+import deleteIcon from "../../assets/icons/jobCard/delete.png";
 
-const JobCard = ({ job, role }) => {
+const JobCard = ({ job, role, submissions }) => {
   const { id, job_image, title, description, deadline } = job;
   const queryClient = useQueryClient();
-
   const { mutate } = useMutation({
     mutationFn: deleteJob,
     onSuccess: () => {
       queryClient.invalidateQueries(["Jobs"]);
     },
   });
-
   const handleDelete = (e) => {
     e.preventDefault();
     mutate(id);
   };
-
   const truncateText = (text: string, maxLength: number) => {
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
   };
+  const hasApplied = submissions?.some(
+    (submission) => submission.jobId === job.id
+  );
 
   return (
     <div className="w-auto h-auto max-w-[361.6px] gap-6 flex ">
       <div className="w-full h-auto rounded-lg bg-white shadow-md">
         <div className="w-full h-auto flex-col flex px-6 pt-6 gap-3">
           <header className="flex gap-2 w-full h-auto items-center">
-            <div className="w-full h-auto gap-3 flex">
+            <div className="w-full h-auto gap-3 flex items-center">
               <img src={job_image} className="w-[42px] h-[42px]" />
-              <p className="text-base font-medium text-[#101828]">{title}</p>
+              <p className="text-base font-medium text-[#101828]">
+                {title}{" "}
+                {hasApplied && <span className="text-green-500">✅</span>}
+              </p>
             </div>
             <div className="w-auto h-auto flex items-start justify-end gap-2 lg:flex ">
               {role === "admin" && (
@@ -38,20 +43,14 @@ const JobCard = ({ job, role }) => {
                     to={`/jobs/${job.id}`}
                     className="w-[23.6px] h-[23.3px]"
                   >
-                    <img
-                      src="src/assets/icons/jobCard/edit.png"
-                      className="w-[23.6px] h-[23.3px]"
-                    />
+                    <img src={editIcon} className="w-[23.6px] h-[23.3px]" />
                   </Link>
                   <button
                     type="button"
                     onClick={handleDelete}
                     className="w-[23.6px] h-[23.3px]"
                   >
-                    <img
-                      src="src/assets/icons/jobCard/delete.png"
-                      className="w-[23.6px] h-[23.3px]"
-                    />
+                    <img src={deleteIcon} className="w-[23.6px] h-[23.3px]" />
                   </button>
                 </>
               )}
