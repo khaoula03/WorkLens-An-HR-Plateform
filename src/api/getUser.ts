@@ -4,7 +4,9 @@ import { message } from "antd";
 import { IUser } from "../types";
 
 export const useUserRole = () => {
-  const [role, setRole] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(() => {
+    return localStorage.getItem("user-role");
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,6 +29,7 @@ export const useUserRole = () => {
 
       if (data && !error) {
         setRole(data.role); // role might be 'admin', 'user' (or employee later ...)
+        localStorage.setItem("user-role", data.role); // keep it in the storage to prevent UI lag
       }
 
       setLoading(false); // stops the loading regardless of outcome (regardless of what is the role)

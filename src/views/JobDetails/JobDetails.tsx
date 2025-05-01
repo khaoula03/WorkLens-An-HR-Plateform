@@ -33,7 +33,7 @@ const JobDetails = () => {
   });
   const navigate = useNavigate();
   const { role } = useUserRole();
-  const hasApplied = submissions?.some((sub) => sub.jobId === job?.id);
+  //const hasApplied = submissions?.some((sub) => sub.jobId === job?.id);
 
   return (
     <div className="w-full h-full flex flex-col gap-8  pb-12  ">
@@ -136,9 +136,9 @@ const JobDetails = () => {
                 variant="filled"
                 className="w-[112px]"
                 onClick={() => navigate(`/create_submission/${job?.id}`)}
-                disabled={hasApplied}
+                //disabled={hasApplied}
               >
-                {hasApplied ? "Already Applied" : "Apply"}
+                {/*{hasApplied ? "Already Applied" : "Apply"}*/}
               </Button>
             </div>
           </div>

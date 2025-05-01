@@ -11,10 +11,16 @@ import settings from "../assets/icons/settings.png";
 import avatar from "../assets/images/girl.jpg";
 import LogoutLogo from "../assets/icons/logout.png";
 import { handleLogout } from "../api/logout";
+import { useUserRole } from "../api/getUser";
+import { Spin } from "antd";
 
 const MainLayout = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
   const HeaderTitle = location.state?.title;
+  const { role, loading } = useUserRole();
+  if (loading) {
+    return <Spin />;
+  }
 
   return (
     <div className="flex w-full h-screen">
@@ -27,13 +33,24 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
             <div className="px-2 w-full h-auto gap-1 flex flex-col justify-start">
               <div className="w-full h-auto py-2 px-3 gap-[12px] flex items-center">
                 <img src={Home} alt="home" className="w-[21.4px] h-[18.8px]" />
-                <Link
-                  to="/"
-                  state={{ title: "Home" }}
-                  className="text-sm font-medium text-[#344054] "
-                >
-                  Home
-                </Link>
+                {role === "employee" && (
+                  <Link
+                    to="/"
+                    state={{ title: "Home" }}
+                    className="text-sm font-medium text-[#344054] "
+                  >
+                    Home
+                  </Link>
+                )}
+                {role === "admin" && (
+                  <Link
+                    to="/dashboard"
+                    state={{ title: "Dashboard" }}
+                    className="text-sm font-medium text-[#344054] "
+                  >
+                    Dashboard
+                  </Link>
+                )}
               </div>
               <div className="w-full h-auto py-2 px-3 gap-[12px] flex items-center">
                 <img

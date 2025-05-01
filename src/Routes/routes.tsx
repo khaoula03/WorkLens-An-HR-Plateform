@@ -20,6 +20,8 @@ import CreateSubmission from "../views/CreateSubmission/CreateSubmission";
 import AuthGuard from "../Guards/AuthGuard";
 import EmployeeDetails from "../views/SubmissionDetails/SubmissionDetails";
 import SubmissionDetails from "../views/SubmissionDetails/SubmissionDetails";
+import Dashboard from "../views/Dashboard/Dashboard";
+import EmployeeGuard from "../Guards/EmployeeGuard";
 
 export const routes: IRouteItem[] = [
   {
@@ -33,7 +35,14 @@ export const routes: IRouteItem[] = [
   {
     path: "/",
     element: <Home />,
-    Guards: AuthGuard,
+    Guards: AuthGuard, //and then we will figure out the display based on the roles user or employee
+    layout: MainLayout,
+  },
+  {
+    path: "/dashboard",
+    element: <Dashboard />,
+    Guards: AdminGuard,
+    layout: MainLayout,
   },
   {
     path: "/jobs",

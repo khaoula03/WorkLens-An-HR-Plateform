@@ -4,13 +4,12 @@ import ProfileImage from "../ProfileImage/ProfileImage";
 import { addSubmission } from "../../api/addSubmission";
 import UploadResume from "../UploadResume/UploadResume";
 import UploadLetter from "../UploadLetter/UploadLetter";
-import { data, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Input, message, Select } from "antd";
 import TimezoneSelect, { type ITimezone } from "react-timezone-select";
 import { COUNTRIES } from "../../Constants/Countries/Countries";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import TextArea from "antd/es/input/TextArea";
-import supabase from "../../../supabaseClient";
 
 const SubmissionTemplate = () => {
   //get the id from the url
