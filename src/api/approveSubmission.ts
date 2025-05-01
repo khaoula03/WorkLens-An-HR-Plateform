@@ -2,13 +2,25 @@ import supabase from "../../supabaseClient";
 
 export const approveSubmission = async (submissionId: string) => {
   //update status in job_submissions (using submissionId)
-  const { error } = await supabase
+  const { error, data: SubmissionData } = await supabase
     .from("job_submissions")
     .update({ status: "Approved" })
-    .eq("id", submissionId);
+    .eq("id", submissionId)
+    .select("email"); //getting the email of the user with approved submission
 
   if (error) {
     throw new Error(error.message);
+  }
+  const userEmail = SubmissionData?.[0]?.email;
+  if (!userEmail) {
+    throw new Error("Email not found ");
+  }
+  const { error: userError } = await supabase
+    .from("users")
+    .update({ role: "employee" })
+    .eq("email", userEmail);
+  if (userError) {
+    throw new Error(userError.message);
   }
 };
 export const updateUserInfo = async (email: string, data) => {

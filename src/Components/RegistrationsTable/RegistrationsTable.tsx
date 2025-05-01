@@ -107,7 +107,7 @@ const RegistrationsTable = () => {
   const handleHiringSubmit = async (values) => {
     try {
       setApproveLoading(true);
-      await updateUserInfo(currentSubmission?.id, values);
+      await updateUserInfo(currentSubmission?.email, values);
       message.success("Hiring details saved");
       queryClient.invalidateQueries(["submissions"]); // refresh table
       setIsApproveModalVisible(false);

@@ -1,5 +1,6 @@
 import { message } from "antd";
 import supabase from "../../supabaseClient";
+import { ISubmission } from "../types";
 
 export const GetSubmissionsById = async (jobId: string) => {
   const { data, error } = await supabase
@@ -54,4 +55,15 @@ export const getSubmissionsByUser = async () => {
   }
 
   return data;
+};
+
+export const getSubmissionDetailsById = async (id: string) => {
+  const { data, error } = await supabase
+    .from("job_submissions")
+    .select("*")
+    .eq("id", id)
+    .single(); //so that it returns one object and not an array
+
+  if (error) message.error(error.message);
+  return data as ISubmission;
 };

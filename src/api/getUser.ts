@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import supabase from "../../supabaseClient";
 import { message } from "antd";
-import { ISubmission } from "../types";
+import { IUser } from "../types";
 
 export const useUserRole = () => {
   const [role, setRole] = useState<string | null>(null);
@@ -43,14 +43,14 @@ export const getAllUsers = async () => {
   if (error) message.error(error.message);
   return data;
 };
-//get user by id
+//get User details by id
 export const getUserDetailsById = async (id: string) => {
   const { data, error } = await supabase
-    .from("job_submissions")
+    .from("users")
     .select("*")
     .eq("id", id)
     .single(); //so that it returns one object and not an array
 
   if (error) message.error(error.message);
-  return data as ISubmission;
+  return data as IUser;
 };

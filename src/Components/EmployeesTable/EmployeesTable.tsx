@@ -178,13 +178,14 @@ const EmployeesTable = () => {
 
   return users && users.length > 0 ? (
     <>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 ">
         <div className="flex gap-10 items-center">
           <p className="text-3xl font-semibold">All Users</p>
           <p className="text-xl shadow-sm py-2 px-6 text-color-primary font-semibold rounded-full bg-[#F9F5FF]">
             {totalUsers} Users
           </p>
         </div>
+
         <div className="flex items-center">
           <div className="flex items-center gap-4 ">
             <span className="font-semibold text-lg text-color-primary">

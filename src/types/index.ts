@@ -58,6 +58,8 @@ export interface IUser {
   email: string;
   hiring_date: string;
   role: string;
+  experience: string;
+  portfolio: string;
   specialty: string;
   department: string;
   phone_number: string;

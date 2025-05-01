@@ -1,4 +1,3 @@
-// components/AdminGuard.tsx
 import { ReactNode } from "react";
 import { Spin } from "antd";
 import { Navigate } from "react-router-dom";
