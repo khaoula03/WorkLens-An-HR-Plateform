@@ -1,19 +1,86 @@
 import { Controller, useForm } from "react-hook-form";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import DragBox from "../DragBox/DragBox";
+import { InboxOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { DatePicker, message } from "antd";
+import { DatePicker, message, Upload } from "antd";
 import { updateJob } from "../../api/updateJob";
 import { addJob } from "../../api/addJob";
+import { useNavigate } from "react-router-dom";
+import supabase from "../../../supabaseClient";
 interface ITemplate {
   title: "Create" | "Update";
   subtitle: "Create A New Job" | "Update Job";
   jobId?: string | number;
 }
+type FormValues = {
+  title: string;
+  description: string;
+  department: string;
+  open_seats: number;
+  skills: string;
+  job_image: string;
+  deadline: dayjs.Dayjs | null;
+};
 
 const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const [userInfo, setUserInfo] = useState({ name: "", email: "" });
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  // Fetch user session info
+  useEffect(() => {
+    const fetchUserInfo = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const email = session?.user.email || "";
+      let name =
+        session?.user.user_metadata?.full_name ||
+        session?.user.user_metadata?.name ||
+        "";
+
+      const { data: user, error: userErr } = await supabase
+        .from("users")
+        .select("name")
+        .eq("id", session?.user.id)
+        .single();
+
+      if (!userErr && user?.name) name = user.name;
+      setUserInfo({ email, name });
+    };
+
+    fetchUserInfo();
+  }, [navigate]);
+
+  const uploadImage = async () => {
+    if (!uploadedFile) return "";
+
+    const fileExt = uploadedFile.name.split(".").pop();
+    const fileName = `assets/job-${Date.now()}.${fileExt}`;
+
+    const { data, error } = await supabase.storage
+      .from("images")
+      .upload(fileName, uploadedFile);
+
+    if (error) {
+      setUploadError(error.message);
+      return "";
+    }
+
+    const { data: publicData } = supabase.storage
+      .from("images")
+      .getPublicUrl(data.path);
+
+    return publicData.publicUrl;
+  };
 
   const createMutation = useMutation({
     mutationFn: addJob,
@@ -31,28 +98,52 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm();
+  } = useForm<FormValues>({
+    defaultValues: {
+      title: "",
+      description: "",
+      department: "",
+      open_seats: 0,
+      skills: "",
+      deadline: null,
+    },
+  });
 
-  const onSubmit = (data) => {
-    const formattedData = {
-      ...data,
-      ...(jobId && { id: jobId }), // only include ID if it exists
-      deadline: data.deadline
-        ? dayjs(data.deadline).format("YYYY-MM-DD")
-        : null,
-    };
-    if (title === "Update" && !jobId) {
-      message.error("Missing job ID for update.");
-      return;
-    } else if (jobId) {
-      // Editing
-      updateMutation.mutate({ ...formattedData, id: jobId });
-    } else {
-      // Creating
-      createMutation.mutate(formattedData);
+  const onSubmit = async (data: FormValues) => {
+    setError(null);
+    setLoading(true);
+
+    try {
+      const imageUrl = await uploadImage();
+
+      const formattedData = {
+        ...data,
+        ...(jobId && { id: Number(jobId) }),
+        job_image: imageUrl,
+        deadline: data.deadline
+          ? dayjs(data.deadline).format("YYYY-MM-DD")
+          : null,
+      };
+
+      if (title === "Update" && !jobId) {
+        message.error("Missing job ID for update.");
+        return;
+      }
+
+      if (jobId) {
+        updateMutation.mutate(formattedData);
+      } else {
+        createMutation.mutate(formattedData);
+      }
+
+      reset();
+      navigate("/jobs");
+    } catch (err) {
+      console.error(err);
+      setError("Unexpected error while saving job.");
+    } finally {
+      setLoading(false);
     }
-    console.log(formattedData);
-    reset();
   };
 
   return (
@@ -106,7 +197,6 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*department*/}
-
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base flex flex-col ">
                 <span className="text-base font-medium text-[#344054]">
@@ -138,9 +228,35 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
                 </span>
               </label>
               <div className="w-[428px] h-auto rounded-lg ">
-                <DragBox />
+                <Upload.Dragger
+                  name="job_image"
+                  accept="image/*"
+                  maxCount={1}
+                  beforeUpload={(file) => {
+                    setUploadedFile(file);
+                    setImagePreview(URL.createObjectURL(file));
+                    return false;
+                  }}
+                  showUploadList={false}
+                >
+                  <p className="ant-upload-drag-icon">
+                    <InboxOutlined />
+                  </p>
+                  <p className="ant-upload-text">
+                    Click or drag file to this area to upload
+                  </p>
+                  <p className="ant-upload-hint">
+                    Supports only single image uploads.
+                  </p>
+                </Upload.Dragger>
+                {imagePreview && (
+                  <img
+                    src={imagePreview}
+                    alt="Preview"
+                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
+                  />
+                )}
               </div>
-              {/*<Uploadfile setFileUrl={setFileUrl} />*/}
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*open seats*/}
@@ -184,7 +300,6 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
                   <DatePicker
                     {...field}
                     onChange={(date) => field.onChange(date)}
-                    value={field.value}
                     format="YYYY-MM-DD"
                   />
                 )}

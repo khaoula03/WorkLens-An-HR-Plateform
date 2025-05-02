@@ -54,6 +54,10 @@ export const getUserDetailsById = async (id: string) => {
     .eq("id", id)
     .single(); //so that it returns one object and not an array
 
-  if (error) message.error(error.message);
+  if (error) {
+    console.error("Error fetching user details:", error.message);
+    message.error(error.message);
+  }
+  console.log(data);
   return data as IUser;
 };
