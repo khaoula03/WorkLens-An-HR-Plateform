@@ -21,7 +21,6 @@ import AuthGuard from "../Guards/AuthGuard";
 import EmployeeDetails from "../views/SubmissionDetails/SubmissionDetails";
 import SubmissionDetails from "../views/SubmissionDetails/SubmissionDetails";
 import Dashboard from "../views/Dashboard/Dashboard";
-import EmployeeGuard from "../Guards/EmployeeGuard";
 
 export const routes: IRouteItem[] = [
   {
@@ -66,13 +65,13 @@ export const routes: IRouteItem[] = [
     path: "/recordings",
     element: <Recordings />,
     layout: MainLayout,
-    Guards: AuthGuard,
+    Guards: AdminGuard,
   },
   {
     path: "/registrations",
     element: <Registrations />,
     layout: MainLayout,
-    Guards: AuthGuard,
+    Guards: AdminGuard,
   },
   {
     path: "/leaves",
