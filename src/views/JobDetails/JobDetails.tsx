@@ -138,6 +138,7 @@ const JobDetails = () => {
                 onClick={() => navigate(`/create_submission/${job?.id}`)}
                 //disabled={hasApplied}
               >
+                Apply
                 {/*{hasApplied ? "Already Applied" : "Apply"}*/}
               </Button>
             </div>
