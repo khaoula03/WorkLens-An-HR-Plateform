@@ -6,7 +6,10 @@ import { FcBriefcase } from "react-icons/fc";
 import { FcConferenceCall } from "react-icons/fc";
 import { FcExpired } from "react-icons/fc";
 import { FcLeft } from "react-icons/fc";
-import { GetSubmissionsById } from "../../api/getSubmissions";
+import {
+  GetSubmissionsById,
+  getSubmissionsByUser,
+} from "../../api/getSubmissions";
 import TableComponent from "../../Components/TableComponent/TableComponent";
 import { useUserRole } from "../../api/getUser";
 import { Button } from "antd";
@@ -31,9 +34,14 @@ const JobDetails = () => {
     queryFn: () => GetSubmissionsById(id),
     enabled: !!id && clickedButton === "Submissions",
   });
+  // getting user's submissions
+  const { data: Usersubmissions, isLoading: isSubmissionsLoading } = useQuery({
+    queryKey: ["user_submissions"],
+    queryFn: getSubmissionsByUser,
+  });
   const navigate = useNavigate();
   const { role } = useUserRole();
-  //const hasApplied = submissions?.some((sub) => sub.jobId === job?.id);
+  const hasApplied = Usersubmissions?.some((sub) => sub.jobId === job?.id);
 
   return (
     <div className="w-full h-full flex flex-col gap-8  pb-12  ">
@@ -136,10 +144,9 @@ const JobDetails = () => {
                 variant="filled"
                 className="w-[112px]"
                 onClick={() => navigate(`/create_submission/${job?.id}`)}
-                //disabled={hasApplied}
+                disabled={hasApplied}
               >
-                Apply
-                {/*{hasApplied ? "Already Applied" : "Apply"}*/}
+                {hasApplied ? "Already Applied" : "Apply"}
               </Button>
             </div>
           </div>

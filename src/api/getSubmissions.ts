@@ -45,9 +45,9 @@ export const getSubmissionsByUser = async () => {
   }
 
   const { data, error } = await supabase
-    .from("submissions")
+    .from("job_submissions")
     .select("*")
-    .eq("user_id", user.id);
+    .eq("email", user.email);
 
   if (error) {
     console.error(error);

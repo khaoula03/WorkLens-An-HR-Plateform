@@ -41,7 +41,7 @@ const PopUp = ({ open, onOk, onCancel, actionType }) => {
           )}
           <p>
             Are you sure you want to{" "}
-            {actionType === "delete" ? "delete" : "accept"} this submission?
+            {actionType === "delete" ? "delete" : "accept"} this?
           </p>
         </div>
       </Modal>

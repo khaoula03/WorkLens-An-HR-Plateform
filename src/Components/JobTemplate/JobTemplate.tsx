@@ -1,6 +1,6 @@
 import { Controller, useForm } from "react-hook-form";
 import { FC, useEffect, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { InboxOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { DatePicker, message, Upload } from "antd";
@@ -8,6 +8,7 @@ import { updateJob } from "../../api/updateJob";
 import { addJob } from "../../api/addJob";
 import { useNavigate } from "react-router-dom";
 import supabase from "../../../supabaseClient";
+import { GetJobsById } from "../../api/getJobs";
 interface ITemplate {
   title: "Create" | "Update";
   subtitle: "Create A New Job" | "Update Job";
@@ -26,50 +27,20 @@ type FormValues = {
 const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-
-  const [userInfo, setUserInfo] = useState({ name: "", email: "" });
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  // Fetch user session info
-  useEffect(() => {
-    const fetchUserInfo = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      const email = session?.user.email || "";
-      let name =
-        session?.user.user_metadata?.full_name ||
-        session?.user.user_metadata?.name ||
-        "";
-
-      const { data: user, error: userErr } = await supabase
-        .from("users")
-        .select("name")
-        .eq("id", session?.user.id)
-        .single();
-
-      if (!userErr && user?.name) name = user.name;
-      setUserInfo({ email, name });
-    };
-
-    fetchUserInfo();
-  }, [navigate]);
-
   const uploadImage = async () => {
     if (!uploadedFile) return "";
 
     const fileExt = uploadedFile.name.split(".").pop();
     const fileName = `assets/job-${Date.now()}.${fileExt}`;
-
     const { data, error } = await supabase.storage
       .from("images")
       .upload(fileName, uploadedFile);
-
     if (error) {
       setUploadError(error.message);
       return "";
@@ -108,6 +79,29 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
       deadline: null,
     },
   });
+  // Fetch job data if editing
+  const { data: jobData } = useQuery({
+    queryKey: ["job", jobId],
+    queryFn: () => GetJobsById(jobId!),
+    enabled: !!jobId && title === "Update", // Only fetch if jobId exists and we're updating
+  });
+  // Prefill the form when jobData is fetched
+  useEffect(() => {
+    if (jobData) {
+      reset({
+        title: jobData.title || "",
+        description: jobData.description || "",
+        department: jobData.department || "",
+        open_seats: jobData.open_seats || 0,
+        skills: jobData.skills || "",
+        deadline: jobData.deadline ? dayjs(jobData.deadline) : null,
+      });
+
+      if (jobData.job_image) {
+        setImagePreview(jobData.job_image);
+      }
+    }
+  }, [jobData, reset]);
 
   const onSubmit = async (data: FormValues) => {
     setError(null);

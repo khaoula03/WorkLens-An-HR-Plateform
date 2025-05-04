@@ -1,50 +1,153 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateUser } from "../../api/updateUser";
+import { FC, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import dayjs from "dayjs";
-import { DatePicker, Input, Select } from "antd";
-import ProfileImage from "../../Components/ProfileImage/ProfileImage";
-import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { InboxOutlined } from "@ant-design/icons";
+import { DatePicker, Input, Select, Upload, message } from "antd";
 import supabase from "../../../supabaseClient";
+import { useNavigate } from "react-router-dom";
+import { updateUser } from "../../api/updateUser";
 import { DEPARTMENTS } from "../../Constants/Departments/Departments";
+import { useUserRole } from "../../api/getUser";
+import dayjs from "dayjs";
+interface ProfileFormValues {
+  name: string;
+  email: string;
+  avatar: string;
+  hiring_date: string;
+  rate_per_month: string;
+  department: string;
+  specialty: string;
+  phone_number: string;
+}
 
-const TemplateForm = ({ role }) => {
-  const [userId, setUserId] = useState<string | null>(null);
-  useEffect(() => {
-    const getUserId = async () => {
-      const { data, error } = await supabase.auth.getUser();
-      if (data?.user?.id) {
-        setUserId(data.user.id);
-      } else {
-        console.error("Could not fetch user ID", error);
-      }
-    };
-    getUserId();
-  }, []);
+const TemplateForm: FC = () => {
   const queryClient = useQueryClient();
-  const { mutate } = useMutation({
-    mutationFn: updateUser,
-    onSuccess: () => {
-      queryClient.invalidateQueries(["users"]);
-    },
-  });
+  const navigate = useNavigate();
+
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const { role, loading: roleLoading } = useUserRole();
+
   const {
     control,
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm();
-  const onSubmit = (data) => {
-    const formattedData = {
-      ...data,
-      id: userId,
-      hiring_date: data.hiring_date
-        ? dayjs(data.hiring_date).format("YYYY-MM-DD")
-        : null,
+  } = useForm<ProfileFormValues>({
+    defaultValues: {
+      name: "",
+      email: "",
+      avatar: "",
+      hiring_date: "",
+      rate_per_month: "",
+      department: "",
+      specialty: "",
+      phone_number: "",
+    },
+  });
+
+  // Fetch logged-in user's data
+  useEffect(() => {
+    const fetchUser = async () => {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session?.user) return;
+
+      const id = session.user.id;
+      setUserId(id);
+
+      const { data: userData, error: userErr } = await supabase
+        .from("users")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (userErr) {
+        console.error("Failed to fetch user:", userErr.message);
+        return;
+      }
+
+      reset({
+        name: userData.name || "",
+        email: userData.email || "",
+        avatar: userData.avatar || "",
+        hiring_date: userData.hiring_date || "",
+        rate_per_month: userData.rate_per_month || "",
+        department: userData.department || "",
+        specialty: userData.specialty || "",
+        phone_number: userData.phone_number || "",
+      });
+
+      if (userData.avatar) {
+        setImagePreview(userData.profile_image);
+      }
     };
-    console.log(formattedData);
-    mutate(formattedData);
-    reset();
+
+    fetchUser();
+  }, [reset]);
+
+  // Image upload logic
+  const uploadImage = async () => {
+    if (!uploadedFile) return "";
+
+    const fileExt = uploadedFile.name.split(".").pop();
+    const fileName = `avatars/profile-${Date.now()}.${fileExt}`;
+
+    const { data, error } = await supabase.storage
+      .from("users")
+      .upload(fileName, uploadedFile);
+
+    if (error) {
+      setError(error.message);
+      return "";
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from("users")
+      .getPublicUrl(data.path);
+
+    return publicUrlData?.publicUrl || "";
+  };
+
+  const updateMutation = useMutation({
+    mutationFn: updateUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["me"]);
+      message.success("Profile updated successfully.");
+      navigate("/dashboard");
+    },
+    onError: (err) => {
+      console.error(err);
+      message.error("Failed to update profile.");
+    },
+  });
+
+  const onSubmit = async (formData: ProfileFormValues) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const imageUrl = await uploadImage();
+
+      const updatedData = {
+        ...formData,
+        id: userId,
+        avatar: imageUrl || imagePreview || "",
+      };
+
+      updateMutation.mutate(updatedData);
+    } catch (err) {
+      console.error(err);
+      setError("Unexpected error occurred.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -201,21 +304,47 @@ const TemplateForm = ({ role }) => {
               />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-            {/*upload  pic*/}
-            <div className="gap-3 w-full h-auto justify-between items-center flex">
-              <label className="text-[#344054] font-medium text-base flex flex-col">
-                <span className="text-base font-medium text-[#344054]">
-                  Upload Picture
-                </span>
+
+            {/* Upload Profile Picture */}
+            <div className="flex items-center justify-between w-full gap-3">
+              <label className="flex flex-col text-base font-medium text-[#344054]">
+                <span>Upload Profile Picture</span>
                 <span className="text-sm font-normal text-[#667085]">
-                  {" "}
-                  This will be displayed on your profile.
+                  Displayed on your profile
                 </span>
               </label>
-              <div className="w-[428px] h-auto rounded-lg ">
-                <ProfileImage />
+              <div className="w-[428px]">
+                <Upload.Dragger
+                  name="avatar"
+                  accept="image/*"
+                  maxCount={1}
+                  showUploadList={false}
+                  beforeUpload={(file) => {
+                    setUploadedFile(file);
+                    setImagePreview(URL.createObjectURL(file));
+                    return false;
+                  }}
+                >
+                  <p className="ant-upload-drag-icon">
+                    <InboxOutlined />
+                  </p>
+                  <p className="ant-upload-text">
+                    Click or drag file to this area to upload
+                  </p>
+                  <p className="ant-upload-hint">
+                    Supports only image uploads.
+                  </p>
+                </Upload.Dragger>
+                {imagePreview && (
+                  <img
+                    src={imagePreview}
+                    alt="Preview"
+                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
+                  />
+                )}
               </div>
             </div>
+
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*hiring date*/}
             {role === "admin" && (
@@ -232,12 +361,13 @@ const TemplateForm = ({ role }) => {
                 <Controller
                   name="hiring_date"
                   control={control}
-                  defaultValue={null}
                   render={({ field }) => (
                     <DatePicker
                       {...field}
-                      onChange={(date) => field.onChange(date)}
-                      value={field.value}
+                      onChange={(date) =>
+                        field.onChange(date ? date.format("YYYY-MM-DD") : "")
+                      }
+                      value={field.value ? dayjs(field.value) : null}
                       format="YYYY-MM-DD"
                     />
                   )}
