@@ -16,7 +16,6 @@ import {
 import AvatarIcon from "../../assets/icons/avatar.png";
 import empty from "../../assets/icons/empty.png";
 import { useState } from "react";
-import TableTitle from "../TableTitle/TableTitle";
 import PopUp from "../PopUp/PopUp";
 import { deleteSubmission } from "../../api/deleteSubmission";
 import { approveSubmission, updateUserInfo } from "../../api/approveSubmission";
@@ -69,15 +68,11 @@ const RegistrationsTable = () => {
     }
     if (actionType === "delete") {
       rejectSubmission.mutate(currentSubmission.id);
+      setIsModalVisible(false); // Close only if delete
     } else if (actionType === "approved") {
-      acceptSubmission.mutate(currentSubmission.id, {
-        onSuccess: () => {
-          // Then show hiring details modal
-          setIsApproveModalVisible(true);
-        },
-      });
+      setIsModalVisible(false); // Close the confirmation
+      setIsApproveModalVisible(true); // Open hiring modal
     }
-    setIsModalVisible(false); // Close the modal after action
   };
   const showModal = (submission, action) => {
     setCurrentSubmission(submission);
@@ -108,8 +103,9 @@ const RegistrationsTable = () => {
     try {
       setApproveLoading(true);
       await updateUserInfo(currentSubmission?.email, values);
-      message.success("Hiring details saved");
-      queryClient.invalidateQueries(["submissions"]); // refresh table
+      await acceptSubmission.mutateAsync(currentSubmission?.id); // Approve AFTER hiring info
+      message.success("Hiring details saved & submission approved");
+      queryClient.invalidateQueries(["submissions"]);
       setIsApproveModalVisible(false);
     } catch {
       message.error("Failed to save hiring details");
@@ -155,7 +151,7 @@ const RegistrationsTable = () => {
       render: (text, record) => (
         <div className="flex gap-6 items-center min-w-fit">
           <img
-            src={record?.avatar || AvatarIcon}
+            src={record?.profile_image || AvatarIcon}
             alt="avatar"
             className="min-w-10 h-10 rounded-full object-cover"
           />
@@ -260,7 +256,6 @@ const RegistrationsTable = () => {
   return submissions && submissions.length > 0 ? (
     <>
       <div className="flex flex-col gap-4 overflow-x-auto">
-        <TableTitle totalSubmissions={submissions.length} />
         <div className="flex items-center">
           <div className="flex items-center gap-4 justify-end">
             <span className="font-semibold text-lg text-color-primary">

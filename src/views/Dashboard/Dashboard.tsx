@@ -9,7 +9,7 @@ const Dashboard = () => {
       </div>
       <div className="flex flex-col gap-2">
         <img src="" alt="" />
-        <p></p>
+        <p>hello</p>
         <p></p>
         <div className="flex gap-2">
           <button></button>

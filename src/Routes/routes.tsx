@@ -18,7 +18,7 @@ import ProfileSettings from "../views/ProfileSettings/ProfileSettings";
 import CreateSubmission from "../views/CreateSubmission/CreateSubmission";
 
 import AuthGuard from "../Guards/AuthGuard";
-import EmployeeDetails from "../views/SubmissionDetails/SubmissionDetails";
+import EmployeeDetails from "../views/EmployeeDetails/EmployeeDetails";
 import SubmissionDetails from "../views/SubmissionDetails/SubmissionDetails";
 import Dashboard from "../views/Dashboard/Dashboard";
 

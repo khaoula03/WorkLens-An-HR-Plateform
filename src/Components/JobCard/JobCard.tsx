@@ -5,6 +5,7 @@ import editIcon from "../../assets/icons/jobCard/edit.png";
 import deleteIcon from "../../assets/icons/jobCard/delete.png";
 import { message } from "antd";
 import { useState } from "react";
+
 import PopUp from "../PopUp/PopUp";
 
 const JobCard = ({ job, role, submissions }) => {
