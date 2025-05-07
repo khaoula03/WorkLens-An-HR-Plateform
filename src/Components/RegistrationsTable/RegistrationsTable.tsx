@@ -24,6 +24,7 @@ import dayjs from "dayjs";
 import ApproveModal from "../ApproveModal/ApproveModal";
 import { FcFullTrash } from "react-icons/fc";
 import { getAllJobs } from "../../api/getJobs";
+import { getMe } from "../../api/getMe";
 
 const RegistrationsTable = () => {
   const queryClient = useQueryClient();
@@ -37,6 +38,11 @@ const RegistrationsTable = () => {
     queryKey: ["jobs"],
     queryFn: getAllJobs,
   });
+  const { data: currentUser, isLoading: isUserLoading } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getMe,
+  });
+  const isAdmin = currentUser?.role === "admin";
   const [clickedButton, setClickedButton] = useState<
     "View All" | "Approved" | "Pending"
   >("View All");
@@ -128,7 +134,7 @@ const RegistrationsTable = () => {
       rejectSubmission.mutate(id);
     });
   };
-  const columns = [
+  const baseColumns = [
     {
       title: (
         <>
@@ -200,39 +206,46 @@ const RegistrationsTable = () => {
         </Tag>
       ),
     },
-    {
-      title: "Actions",
-      key: "actions",
-      align: "center",
-      width: 180,
-      render: (text, record) => (
-        <div className="flex items-center justify-center ">
-          <Link to={`/submissions/${record.id}`}>
-            <img src="src\assets\icons\view.png" />
-          </Link>
-          <button
-            className="text-xl cursor-pointer"
-            onClick={() => showModal(record, "approved")}
-          >
-            <img src="src\assets\icons\approve.png" />
-          </button>
-          <button
-            className="text-xl cursor-pointer"
-            onClick={() => showModal(record, "delete")}
-          >
-            <img src="src\assets\icons\reject.png" />
-          </button>
-        </div>
-      ),
-    },
   ];
-  const enrichedSubmissions = statusFilteredData?.map((sub) => {
-    const jobMatch = jobs?.find((job) => job.title === sub.job);
-    return {
-      ...sub,
-      department: jobMatch?.department || "Unknown",
-    };
-  });
+  //only the admin has access to the actions
+  const adminActionsColumn = {
+    title: "Actions",
+    key: "actions",
+    align: "center",
+    width: 180,
+    render: (text, record) => (
+      <div className="flex items-center justify-center">
+        <Link to={`/submissions/${record.id}`}>
+          <img src="src/assets/icons/view.png" />
+        </Link>
+        <button
+          className="text-xl cursor-pointer"
+          onClick={() => showModal(record, "approved")}
+        >
+          <img src="src/assets/icons/approve.png" />
+        </button>
+        <button
+          className="text-xl cursor-pointer"
+          onClick={() => showModal(record, "delete")}
+        >
+          <img src="src/assets/icons/reject.png" />
+        </button>
+      </div>
+    ),
+  };
+  //if its an admin then show actions , else dont
+  const columns = isAdmin ? [...baseColumns, adminActionsColumn] : baseColumns;
+  const enrichedSubmissions = statusFilteredData
+    ?.filter((sub) => sub.email === currentUser?.email) // getting only the logged in user's submissions
+    ?.map((sub) => {
+      const jobMatch = jobs?.find((job) => job.title === sub.job);
+      return {
+        ...sub,
+        department: jobMatch?.department || "Unknown",
+      };
+    });
+  if (isLoading || isUserLoading) return <Spin />;
+
   const filteredSubmissions = enrichedSubmissions
     ?.filter(
       (sub) =>

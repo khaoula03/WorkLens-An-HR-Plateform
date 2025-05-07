@@ -76,7 +76,7 @@ export const routes: IRouteItem[] = [
     path: "/registrations",
     element: <Registrations />,
     layout: MainLayout,
-    Guards: AdminGuard,
+    Guards: AuthGuard,
   },
   {
     path: "/leaves",

@@ -5,7 +5,7 @@ import { useUserRole } from "../../api/getUser";
 const ProfileSettings = () => {
   const { role } = useUserRole();
   return (
-    <div>
+    <div className="mt-[38px]">
       <TemplateForm role={role} />
     </div>
   );
