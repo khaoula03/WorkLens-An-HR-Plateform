@@ -9,6 +9,7 @@ import { updateUser } from "../../api/updateUser";
 import { DEPARTMENTS } from "../../Constants/Departments/Departments";
 import { useUserRole } from "../../api/getUser";
 import dayjs from "dayjs";
+import TextArea from "antd/es/input/TextArea";
 interface ProfileFormValues {
   name: string;
   email: string;
@@ -18,6 +19,7 @@ interface ProfileFormValues {
   department: string;
   specialty: string;
   phone_number: string;
+  experience: string;
 }
 
 const TemplateForm: FC = () => {
@@ -46,6 +48,7 @@ const TemplateForm: FC = () => {
       department: "",
       specialty: "",
       phone_number: "",
+      experience: "",
     },
   });
 
@@ -82,6 +85,7 @@ const TemplateForm: FC = () => {
         department: userData.department || "",
         specialty: userData.specialty || "",
         phone_number: userData.phone_number || "",
+        experience: userData.experience || "",
       });
 
       if (userData.avatar) {
@@ -274,6 +278,30 @@ const TemplateForm: FC = () => {
                   <Input
                     {...field}
                     placeholder="Enter your specialty"
+                    className="w-[512px]"
+                  />
+                )}
+              />
+            </div>
+            <hr className="w-full h-[1px] bg-[#EAECF0]" />
+            {/*experience*/}
+            <div className="gap-3 w-full h-auto justify-between items-center flex">
+              <label className="text-[#344054] font-medium text-base flex flex-col ">
+                <span className="text-base font-medium text-[#344054]">
+                  Experience
+                </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  {" "}
+                  Enter Your experience
+                </span>
+              </label>
+              <Controller
+                name="experience"
+                control={control}
+                render={({ field }) => (
+                  <TextArea
+                    {...field}
+                    placeholder="Enter your experience"
                     className="w-[512px]"
                   />
                 )}

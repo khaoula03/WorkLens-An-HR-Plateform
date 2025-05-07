@@ -156,8 +156,10 @@ const RegistrationsTable = () => {
             className="min-w-10 h-10 rounded-full object-cover"
           />
           <div className="flex flex-col ">
-            <p className="font-semibold">{record?.name}</p>
-            <p> {text}</p>
+            <p className="font-semibold">{text}</p>
+            <p className="text-gray-500 text-sm">
+              {record?.job || "No job title"}
+            </p>
           </div>
         </div>
       ),
@@ -169,13 +171,7 @@ const RegistrationsTable = () => {
       align: "start",
       width: 180,
     },
-    {
-      title: "Job",
-      dataIndex: "job",
-      key: "job",
-      align: "start",
-      width: 180,
-    },
+
     {
       title: "Submitted At",
       dataIndex: "created_at",

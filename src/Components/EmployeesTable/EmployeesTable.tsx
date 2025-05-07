@@ -100,8 +100,8 @@ const EmployeesTable = () => {
           )}
         </>
       ),
-      dataIndex: "full_name",
-      key: "full_name",
+      dataIndex: "name",
+      key: "name",
       align: "start",
       width: 400,
       render: (text, record) => (
@@ -113,7 +113,9 @@ const EmployeesTable = () => {
           />
           <div className="flex flex-col">
             <p className="font-semibold">{record?.name}</p>
-            <p> {text}</p>
+            <p className="text-gray-500 text-sm">
+              {record?.specialty || "No job title"}
+            </p>
           </div>
         </div>
       ),
