@@ -8,20 +8,33 @@ export const getAllLeaves = async () => {
 };
 //getting the total of leaves in each type
 export const fetchLeaveCounts = async (): Promise<Record<string, number>> => {
-  const { data, error } = await supabase.from("leaves").select("type");
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data, error } = await supabase
+    .from("leaves")
+    .select("type")
+    .eq("employee_id", user?.id); // getting leaves of the current user
 
   if (error) throw new Error(error.message);
 
-  const result: Record<string, number> = {};
+  const defaultCounts: Record<string, number> = {
+    Vacation: 0,
+    Sick: 0,
+    Personal: 0,
+    Casual: 0,
+  };
 
   data.forEach((leave) => {
     const type = leave.type;
-    if (!type) return;
-    result[type] = (result[type] || 0) + 1;
+    if (type && Object.keys(defaultCounts).includes(type)) {
+      defaultCounts[type] += 1;
+    }
   });
 
-  return result;
+  return defaultCounts;
 };
+
 //get leaves of current user
 export const fetchUserLeaves = async () => {
   const {
@@ -32,7 +45,7 @@ export const fetchUserLeaves = async () => {
 
   const { data, error } = await supabase
     .from("leaves")
-    .select("start_date, end_date")
+    .select("*")
     .eq("employee_id", user.id);
 
   if (error) throw error;

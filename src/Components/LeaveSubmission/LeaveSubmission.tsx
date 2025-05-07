@@ -2,13 +2,14 @@ import React from "react";
 import { Modal, Form, Input, DatePicker, Select, message } from "antd";
 import dayjs from "dayjs";
 import supabase from "../../../supabaseClient";
+import { useQueryClient } from "@tanstack/react-query";
 
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
 
 const LeaveSubmission = ({ open, onCancel }) => {
   const [form] = Form.useForm();
-
+  const queryClient = useQueryClient();
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
@@ -36,6 +37,8 @@ const LeaveSubmission = ({ open, onCancel }) => {
       if (error) throw error;
 
       message.success("Leave application submitted!");
+      queryClient.invalidateQueries(["leaveCounts"]);
+      queryClient.invalidateQueries(["userLeaves"]);
       form.resetFields();
       onCancel(); // close modal
     } catch (err) {

@@ -45,7 +45,7 @@ const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
 
     try {
       await handleAuth(email, password, name);
-      navigate("/");
+      navigate(isSignup ? "/login" : "/");
     } catch (err: any) {
       message.error(err.message);
     }

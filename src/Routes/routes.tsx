@@ -21,8 +21,13 @@ import AuthGuard from "../Guards/AuthGuard";
 import EmployeeDetails from "../views/EmployeeDetails/EmployeeDetails";
 import SubmissionDetails from "../views/SubmissionDetails/SubmissionDetails";
 import Dashboard from "../views/Dashboard/Dashboard";
+import RedirectByRole from "../views/HomePage";
 
 export const routes: IRouteItem[] = [
+  {
+    path: "/",
+    element: <RedirectByRole />,
+  },
   {
     path: "/login",
     element: <Login />,
@@ -32,7 +37,7 @@ export const routes: IRouteItem[] = [
     element: <Signup />,
   },
   {
-    path: "/",
+    path: "/home",
     element: <Home />,
     Guards: AuthGuard, //and then we will figure out the display based on the roles user or employee
     layout: MainLayout,

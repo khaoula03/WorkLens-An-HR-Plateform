@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { message, Spin } from "antd";
-import avatar from "../../assets/icons/avatar.png";
+import avatarIcon from "../../assets/icons/avatar.png";
 import supabase from "../../../supabaseClient";
 import { getUserDetailsById } from "../../api/getUser";
 import balanceIcon from "../../assets/icons/balance.png";
@@ -45,7 +45,7 @@ const Profile = ({ balance }: { balance: number }) => {
   return (
     <div className="w-[250px] flex flex-col items-center p-4 gap-4">
       <img
-        src={userProfile.avatar_url || avatar}
+        src={userProfile.avatar || avatarIcon}
         alt="User Avatar"
         className="w-24 h-24 rounded-full "
       />

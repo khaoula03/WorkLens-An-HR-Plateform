@@ -42,7 +42,10 @@ export const useUserRole = () => {
 };
 //get all users
 export const getAllUsers = async () => {
-  const { data, error } = await supabase.from("users").select("*");
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("role", "employee");
   if (error) message.error(error.message);
   return data;
 };

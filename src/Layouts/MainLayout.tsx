@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/icons/logo.png";
 import Home from "../assets/icons/homeLogo.png";
@@ -9,14 +9,48 @@ import jobs from "../assets/icons/jobs.png";
 import recordings from "../assets/icons/recordings.png";
 import settings from "../assets/icons/settings.png";
 import avatar from "../assets/images/girl.jpg";
-import LogoutLogo from "../assets/icons/logout.png";
 import { handleLogout } from "../api/logout";
 import { useUserRole } from "../api/getUser";
 import { Skeleton, Spin } from "antd";
+import supabase from "../../supabaseClient";
+import { GrLogout } from "react-icons/gr";
+import { useQuery } from "@tanstack/react-query";
+import { getMe } from "../api/getMe";
 
 const MainLayout = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
   const HeaderTitle = location.state?.title;
+  const [userInfo, setUserInfo] = useState({ name: "", email: "" });
+  const { data: currentUser, isMeLoading } = useQuery({
+    queryKey: ["me"],
+    queryFn: getMe,
+  });
+  // Fetch user session info
+  useEffect(() => {
+    const fetchUserInfo = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      console.log(session);
+      const email = session?.user.email || "";
+      let name =
+        session?.user.user_metadata?.full_name ||
+        session?.user.user_metadata?.name ||
+        "";
+
+      const { data: profile, error: profileErr } = await supabase
+        .from("users")
+        .select("name")
+        .eq("id", session?.user.id)
+        .single();
+
+      if (!profileErr && profile?.name) name = profile.name;
+      setUserInfo({ email, name });
+      console.log(userInfo);
+    };
+
+    fetchUserInfo();
+  }, []);
   const isActive = (path: string) => location.pathname === path;
   const { role, loading } = useUserRole();
   if (loading) {
@@ -34,19 +68,20 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
             <div className="px-2 w-full h-auto gap-1 flex flex-col justify-start">
               <div className="w-full h-auto px-3 gap-[12px] flex items-center">
                 <img src={Home} alt="home" className="w-[21.4px] h-[18.8px]" />
-                {role === "employee" && (
-                  <Link
-                    to="/home"
-                    state={{ title: "Home" }}
-                    className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
-                      isActive("/home")
-                        ? "text-color-primary bg-[#F9F5FF]"
-                        : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
-                    }`}
-                  >
-                    Home
-                  </Link>
-                )}
+                {role === "employee" ||
+                  (role === "user" && (
+                    <Link
+                      to="/home"
+                      state={{ title: "Home" }}
+                      className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
+                        isActive("/home")
+                          ? "text-color-primary bg-[#F9F5FF]"
+                          : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
+                      }`}
+                    >
+                      Home
+                    </Link>
+                  ))}
                 {role === "admin" && (
                   <Link
                     to="/dashboard"
@@ -79,35 +114,38 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                   Registrations
                 </Link>
               </div>
-
-              <div className="w-full h-auto px-3 gap-[12px] flex items-center">
-                <img src={leaves} className="w-[17.5px] h-[14.5px]" />
-                <Link
-                  to="/leaves"
-                  state={{ title: "Leaves" }}
-                  className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
-                    isActive("/leaves")
-                      ? "text-color-primary bg-[#F9F5FF]"
-                      : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
-                  }`}
-                >
-                  Leaves
-                </Link>
-              </div>
-              <div className="w-full h-auto px-3 gap-[12px] flex items-center">
-                <img src={employees} className="w-[24px] h-[16px]" />
-                <Link
-                  to="/employees"
-                  state={{ title: "Employees" }}
-                  className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
-                    isActive("/employees")
-                      ? "text-color-primary bg-[#F9F5FF]"
-                      : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
-                  }`}
-                >
-                  Employees
-                </Link>
-              </div>
+              {role === "employee" && (
+                <div className="w-full h-auto px-3 gap-[12px] flex items-center">
+                  <img src={leaves} className="w-[17.5px] h-[14.5px]" />
+                  <Link
+                    to="/leaves"
+                    state={{ title: "Leaves" }}
+                    className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
+                      isActive("/leaves")
+                        ? "text-color-primary bg-[#F9F5FF]"
+                        : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
+                    }`}
+                  >
+                    Leaves
+                  </Link>
+                </div>
+              )}
+              {role === "admin" && (
+                <div className="w-full h-auto px-3 gap-[12px] flex items-center">
+                  <img src={employees} className="w-[24px] h-[16px]" />
+                  <Link
+                    to="/employees"
+                    state={{ title: "Employees" }}
+                    className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
+                      isActive("/employees")
+                        ? "text-color-primary bg-[#F9F5FF]"
+                        : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
+                    }`}
+                  >
+                    Employees
+                  </Link>
+                </div>
+              )}
               <div className="w-full h-auto px-3 gap-[12px] flex items-center">
                 <img src={jobs} className="w-[21px] h-[19px]" />
                 <Link
@@ -122,23 +160,25 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                   Jobs
                 </Link>
               </div>
-              <div className="w-full h-auto px-3 gap-[12px] flex items-center">
-                <img src={recordings} className="w-[19px] h-[19px]" />
-                <Link
-                  to="/recordings"
-                  state={{ title: "Recordings" }}
-                  className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
-                    isActive("/recordings")
-                      ? "text-color-primary bg-[#F9F5FF]"
-                      : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
-                  }`}
-                >
-                  Recordings
-                </Link>
-              </div>
+              {role === "admin" && (
+                <div className="w-full h-auto px-3 gap-[12px] flex items-center">
+                  <img src={recordings} className="w-[19px] h-[19px]" />
+                  <Link
+                    to="/recordings"
+                    state={{ title: "Recordings" }}
+                    className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
+                      isActive("/recordings")
+                        ? "text-color-primary bg-[#F9F5FF]"
+                        : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
+                    }`}
+                  >
+                    Recordings
+                  </Link>
+                </div>
+              )}
             </div>
           </nav>
-          <footer className="flex flex-col w-full h-auto gap-6 px-2 pb-8">
+          <footer className="flex flex-col w-full h-auto gap-2 px-2 pb-8">
             <div className="w-full h-auto flex flex-col gap-2">
               <div className="py-2 px-3 flex gap-3 items-center  rounded-md">
                 <img src={settings} className="w-[16.6px] h-[16.6px]" />
@@ -159,23 +199,20 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
             <div className="flex justify-between px-2 items-center w-full h-auto">
               <div className="flex gap-3 w-full h-auto items-center">
                 <img src={avatar} className="w-[40px] h-[40px] rounded-full" />
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2">
                   <div className="flex just items-center gap-10">
                     {" "}
-                    <span className="w-[103px] h-[20px] text-sm font-medium text-[#344054]">
-                      Khaoula Lamine
-                    </span>
+                    <p className="text-sm font-medium text-[#344054] truncate whitespace-nowrap max-w-[200px]">
+                      {userInfo.name?.split(/\s+/).join(" ")}
+                    </p>
                     <div className="flex justify-end items-start">
                       <button type="button" onClick={handleLogout}>
-                        <img
-                          src={LogoutLogo}
-                          className="w-[15.8px] h-[15.8px] "
-                        />
+                        <GrLogout />
                       </button>
                     </div>
                   </div>
-                  <p className="w-[158px] text-[#667085] h-[20px] text-sm font-normal">
-                    laminekhaoula@gmail.com
+                  <p className="w-[158px] truncate text-[#667085] h-[20px] text-sm font-normal">
+                    {userInfo.email}
                   </p>
                 </div>
               </div>
@@ -192,7 +229,6 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
             {HeaderTitle}
           </h1>
         </header>
-
         {/* Page Content */}
         <main className="flex flex-col flex-grow px-8">{children}</main>
       </div>

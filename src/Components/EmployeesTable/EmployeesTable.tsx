@@ -12,10 +12,8 @@ import { getAllJobs } from "../../api/getJobs";
 
 const EmployeesTable = () => {
   const queryClient = useQueryClient();
-
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 5;
-
   const { data: users, isLoading } = useQuery({
     queryKey: ["users"],
     queryFn: getAllUsers,
@@ -156,7 +154,6 @@ const EmployeesTable = () => {
       ),
     },
   ];
-
   const filteredUsers = users
     ?.filter(
       (user) =>
@@ -168,9 +165,6 @@ const EmployeesTable = () => {
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
-
-  const totalUsers = filteredUsers?.length;
-
   const rowSelection = {
     selectedRowKeys,
     onChange: handleRowSelectionChange,

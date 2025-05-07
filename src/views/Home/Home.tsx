@@ -1,12 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchLeaveCounts, fetchUserLeaves } from "../../api/getLeaves";
 import LeaveCard from "../../Components/LeaveCard/LeaveCard";
 import { Spin } from "antd";
 import LeavesTable from "../../Components/LeavesTable/LeavesTable";
 import dayjs from "dayjs";
 import Profile from "../../Components/Profile/Profile";
+import { getMe } from "../../api/getMe";
 
 const Home = () => {
+  const { data: currentUser } = useQuery({
+    queryKey: ["me"],
+    queryFn: getMe,
+  });
+  console.log(currentUser);
   const {
     data: leaveCounts,
     isLoading,
@@ -51,17 +57,17 @@ const Home = () => {
   }
   return (
     <div className="flex px-8 mt-[38px] gap-8 justify-between">
-      <div className="flex flex-col gap-2 ">
+      <div className="flex flex-col gap-8 ">
         <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 ">
           {Object.entries(leaveCounts).map(([type, count]) => (
             <LeaveCard key={type} type={type} count={count} />
           ))}
         </div>
-        <div className="">
-          <LeavesTable />
+        <div>
+          <LeavesTable isAdmin={currentUser?.role === "employee"} />
         </div>
       </div>
-      <div className="flex flex-col gap-4 mx-8 my-12">
+      <div className="flex flex-col gap-4 mr-8 mt-32 mb-12 lg:flex hidden">
         <Profile balance={remaining} />
       </div>
     </div>
