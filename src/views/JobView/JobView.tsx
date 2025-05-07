@@ -9,6 +9,7 @@ import { getSubmissionsByUser } from "../../api/getSubmissions";
 
 const JobView = () => {
   const navigate = useNavigate();
+  const { role } = useUserRole();
   //state to track which button is being clicked
   const [clickedButton, setClickedButton] = useState<string | null>(null);
   const [selectedDepartment, setSelectedDepartment] = useState<string>("");
@@ -35,7 +36,6 @@ const JobView = () => {
     queryKey: ["user_submissions"],
     queryFn: getSubmissionsByUser,
   });
-  const { role } = useUserRole();
 
   return (
     <div className="flex flex-col mt-[38px] gap-4">

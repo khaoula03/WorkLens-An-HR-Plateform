@@ -32,10 +32,7 @@ const EmployeeDetails = () => {
   if (!user) return;
 
   if (isLoadingResume) return <Spin />;
-  if (errorResume)
-    return (
-      <p className="text-lg font-medium text-red-400">Error loading files</p>
-    );
+
   return (
     <div className="w-full h-full flex flex-col gap-8  pb-4  ">
       <button

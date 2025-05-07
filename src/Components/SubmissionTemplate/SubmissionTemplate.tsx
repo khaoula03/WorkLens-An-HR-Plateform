@@ -245,7 +245,6 @@ const SubmissionTemplate = () => {
               />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-
             {/*upload job pic*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base flex flex-col">

@@ -27,9 +27,12 @@ const TemplateForm: FC = () => {
   const navigate = useNavigate();
 
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [uploadedResume, setUploadedResume] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [resumePreview, setresumePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const { role, loading: roleLoading } = useUserRole();
 
@@ -118,13 +121,38 @@ const TemplateForm: FC = () => {
 
     return publicUrlData?.publicUrl || "";
   };
+  const uploadResume = async () => {
+    if (!uploadedResume) return null;
+
+    const resumeExt = uploadedResume.name.split(".").pop();
+    const resumeName = `resumes/UserResume-${Date.now()}.${resumeExt}`;
+
+    const { data, error } = await supabase.storage
+      .from("resumes")
+      .upload(resumeName, uploadedResume);
+
+    if (error) {
+      setUploadError(error.message);
+      return "";
+    }
+
+    const { data: publicData } = supabase.storage
+      .from("resumes")
+      .getPublicUrl(data.path);
+
+    return publicData.publicUrl;
+  };
 
   const updateMutation = useMutation({
     mutationFn: updateUser,
     onSuccess: () => {
       queryClient.invalidateQueries(["me"]);
       message.success("Profile updated successfully.");
-      navigate("/dashboard");
+      if (role === "admin") {
+        navigate("/dashboard");
+      } else {
+        navigate("/home"); //routing config is needed since the home page for employees is on the "/" not "/home"
+      }
     },
     onError: (err) => {
       console.error(err);
@@ -138,11 +166,12 @@ const TemplateForm: FC = () => {
 
     try {
       const imageUrl = await uploadImage();
-
+      const resumeUrl = await uploadResume();
       const updatedData = {
         ...formData,
         id: userId,
         avatar: imageUrl || imagePreview || "",
+        resume: resumeUrl || "",
       };
 
       updateMutation.mutate(updatedData);
@@ -372,7 +401,45 @@ const TemplateForm: FC = () => {
                 )}
               </div>
             </div>
-
+            <hr className="w-full h-[1px] bg-[#EAECF0]" />
+            {/* Resume */}
+            <div className="gap-3 w-full h-auto justify-between items-center flex">
+              <label className="text-[#344054] font-medium text-base flex flex-col">
+                <span className="text-base font-medium text-[#344054]">
+                  Attach your resume
+                </span>
+              </label>
+              <div className="w-[428px] h-auto rounded-lg ">
+                <Upload.Dragger
+                  name="resume"
+                  accept=".pdf,.doc,.docx"
+                  maxCount={1}
+                  beforeUpload={(resume) => {
+                    setUploadedResume(resume);
+                    setresumePreview(URL.createObjectURL(resume));
+                    return false;
+                  }}
+                  showUploadList={false}
+                >
+                  <p className="ant-upload-drag-icon">
+                    <InboxOutlined />
+                  </p>
+                  <p className="ant-upload-text">
+                    Click or drag file to this area to upload
+                  </p>
+                  <p className="ant-upload-hint">
+                    Supports only single file uploads.
+                  </p>
+                </Upload.Dragger>
+                {resumePreview && (
+                  <img
+                    src={resumePreview}
+                    alt="resumePreview"
+                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
+                  />
+                )}
+              </div>
+            </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*hiring date*/}
             {role === "admin" && (
