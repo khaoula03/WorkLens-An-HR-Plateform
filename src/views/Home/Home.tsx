@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { fetchLeaveCounts, fetchUserLeaves } from "../../api/getLeaves";
 import LeaveCard from "../../Components/LeaveCard/LeaveCard";
 import { Spin } from "antd";

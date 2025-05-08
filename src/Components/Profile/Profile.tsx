@@ -7,7 +7,7 @@ import { getUserDetailsById } from "../../api/getUser";
 import balanceIcon from "../../assets/icons/balance.png";
 import LeaveSubmission from "../LeaveSubmission/LeaveSubmission";
 
-const Profile = ({ balance }: { balance: number }) => {
+const Profile = ({ balance }: { balance?: number }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const {
     data: userProfile,
@@ -51,22 +51,23 @@ const Profile = ({ balance }: { balance: number }) => {
       />
       <h2 className="text-lg font-semibold mt-2">{userProfile.name}</h2>
       <p className="text-gray-500">{userProfile.specialty}</p>
-
-      <div className=" w-[200px] border rounded-lg p-4 ">
-        <div className="flex gap-4 items-center justify-between">
-          <p>Balance</p>
+      {balance && (
+        <div className=" w-[200px] border rounded-lg p-4 ">
+          <div className="flex gap-4 items-center justify-between">
+            <p>Balance</p>
+          </div>
+          <div className="flex gap-4 items-center justify-between">
+            <p className="text-3xl font-bold text-gray-800">
+              {balance < 10 && balance >= 0 ? `0${balance}` : balance}
+            </p>
+            <img
+              src={balanceIcon}
+              alt={balanceIcon}
+              className="w-[40px] h-[40px]"
+            />
+          </div>
         </div>
-        <div className="flex gap-4 items-center justify-between">
-          <p className="text-3xl font-bold text-gray-800">
-            {balance < 10 && balance >= 0 ? `0${balance}` : balance}
-          </p>
-          <img
-            src={balanceIcon}
-            alt={balanceIcon}
-            className="w-[40px] h-[40px]"
-          />
-        </div>
-      </div>
+      )}
       <>
         <button
           className="mt-4 w-full bg-color-primary text-white py-2 rounded-lg hover:bg-color-primary-hover"

@@ -156,6 +156,7 @@ const EmployeesTable = () => {
     },
   ];
   const filteredUsers = users
+    ?.filter((user) => user.role === "employee") //only employees are displayed
     ?.filter(
       (user) =>
         selectedDepartment === "All" || user.department === selectedDepartment

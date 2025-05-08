@@ -25,7 +25,6 @@ import ApproveModal from "../ApproveModal/ApproveModal";
 import { FcFullTrash } from "react-icons/fc";
 import { getAllJobs } from "../../api/getJobs";
 import { getMe } from "../../api/getMe";
-import ExportButton from "../ExportButton/ExportButton";
 
 const RegistrationsTable = () => {
   const queryClient = useQueryClient();
@@ -236,21 +235,13 @@ const RegistrationsTable = () => {
   };
   //if its an admin then show actions , else dont
   const columns = isAdmin ? [...baseColumns, adminActionsColumn] : baseColumns;
-  const enrichedSubmissions = statusFilteredData
-    ?.filter((sub) => {
-      // Only get current user submissions if he is not an admin
-      if (!isAdmin) {
-        return sub.email === currentUser?.email;
-      }
-      return true;
-    })
-    ?.map((sub) => {
-      const jobMatch = jobs?.find((job) => job.title === sub.job);
-      return {
-        ...sub,
-        department: jobMatch?.department || "Unknown",
-      };
-    });
+  const enrichedSubmissions = statusFilteredData?.filter((sub) => {
+    // Only get current user submissions if he is not an admin
+    if (!isAdmin) {
+      return sub.email === currentUser?.email;
+    }
+    return true;
+  });
   if (isLoading || isUserLoading) return <Spin />;
 
   const filteredSubmissions = enrichedSubmissions
@@ -271,7 +262,6 @@ const RegistrationsTable = () => {
   if (isLoading) return <Spin />;
   return submissions && submissions.length > 0 ? (
     <>
-      <ExportButton data={submissions} fileName="submissions.xlsx" />
       <div className="flex flex-col gap-4 overflow-x-auto">
         <div className="flex items-center">
           <div className="flex items-center gap-4 justify-end">

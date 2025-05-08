@@ -79,3 +79,14 @@ export const getLeavesByStatus = async (status: string) => {
   if (error) message.error(error.message);
   return data;
 };
+// getting the total amount of leaves
+export const fetchTotalLeaves = async (): Promise<number> => {
+  const { data, error } = await supabase
+    .from("leaves")
+    .select("*", { count: "exact", head: true });
+
+  if (error) {
+    console.error("Error fetching total leaves:", error);
+  }
+  return data?.length ?? 0;
+};

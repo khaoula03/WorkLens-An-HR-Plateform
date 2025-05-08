@@ -20,7 +20,7 @@ import { getMe } from "../api/getMe";
 const MainLayout = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
   const HeaderTitle = location.state?.title;
-  const [userInfo, setUserInfo] = useState({ name: "", email: "" });
+  const [userInfo, setUserInfo] = useState({ name: "", email: "", avatar: "" });
   const { data: currentUser, isMeLoading } = useQuery({
     queryKey: ["me"],
     queryFn: getMe,
@@ -40,12 +40,13 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
 
       const { data: profile, error: profileErr } = await supabase
         .from("users")
-        .select("name")
+        .select("name,avatar")
         .eq("id", session?.user.id)
         .single();
 
       if (!profileErr && profile?.name) name = profile.name;
-      setUserInfo({ email, name });
+      const avatar = profile?.avatar || "";
+      setUserInfo({ email, name, avatar });
       console.log(userInfo);
     };
 
@@ -198,7 +199,10 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
             <hr className="w-[226px] h-[1px] bg-[#EAECF0]" />
             <div className="flex justify-between px-2 items-center w-full h-auto">
               <div className="flex gap-3 w-full h-auto items-center">
-                <img src={avatar} className="w-[40px] h-[40px] rounded-full" />
+                <img
+                  src={userInfo.avatar || avatar}
+                  className="w-[40px] h-[40px] rounded-full"
+                />
                 <div className="flex flex-col gap-2">
                   <div className="flex just items-center gap-10">
                     {" "}
