@@ -68,20 +68,19 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
             <div className="px-2 w-full h-auto gap-1 flex flex-col justify-start">
               <div className="w-full h-auto px-3 gap-[12px] flex items-center">
                 <img src={Home} alt="home" className="w-[21.4px] h-[18.8px]" />
-                {role === "employee" ||
-                  (role === "user" && (
-                    <Link
-                      to="/home"
-                      state={{ title: "Home" }}
-                      className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
-                        isActive("/home")
-                          ? "text-color-primary bg-[#F9F5FF]"
-                          : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
-                      }`}
-                    >
-                      Home
-                    </Link>
-                  ))}
+                {(role === "employee" || role === "user") && (
+                  <Link
+                    to="/home"
+                    state={{ title: "Home" }}
+                    className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
+                      isActive("/home")
+                        ? "text-color-primary bg-[#F9F5FF]"
+                        : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
+                    }`}
+                  >
+                    Home
+                  </Link>
+                )}
                 {role === "admin" && (
                   <Link
                     to="/dashboard"
@@ -114,22 +113,23 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                   Registrations
                 </Link>
               </div>
-              {role === "employee" && (
-                <div className="w-full h-auto px-3 gap-[12px] flex items-center">
-                  <img src={leaves} className="w-[17.5px] h-[14.5px]" />
-                  <Link
-                    to="/leaves"
-                    state={{ title: "Leaves" }}
-                    className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
-                      isActive("/leaves")
-                        ? "text-color-primary bg-[#F9F5FF]"
-                        : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
-                    }`}
-                  >
-                    Leaves
-                  </Link>
-                </div>
-              )}
+              {role === "employee" ||
+                (role === "admin" && (
+                  <div className="w-full h-auto px-3 gap-[12px] flex items-center">
+                    <img src={leaves} className="w-[17.5px] h-[14.5px]" />
+                    <Link
+                      to="/leaves"
+                      state={{ title: "Leaves" }}
+                      className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
+                        isActive("/leaves")
+                          ? "text-color-primary bg-[#F9F5FF]"
+                          : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
+                      }`}
+                    >
+                      Leaves
+                    </Link>
+                  </div>
+                ))}
               {role === "admin" && (
                 <div className="w-full h-auto px-3 gap-[12px] flex items-center">
                   <img src={employees} className="w-[24px] h-[16px]" />

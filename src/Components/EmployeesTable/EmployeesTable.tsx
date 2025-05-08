@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import { FcFullTrash } from "react-icons/fc";
 import { DEPARTMENTS } from "../../Constants/Departments/Departments";
 import { getAllJobs } from "../../api/getJobs";
+import ExportButton from "../ExportButton/ExportButton";
 
 const EmployeesTable = () => {
   const queryClient = useQueryClient();
@@ -174,6 +175,7 @@ const EmployeesTable = () => {
 
   return users && users.length > 0 ? (
     <>
+      <ExportButton data={users} fileName="users.xlsx" />
       <div className="flex flex-col gap-4 ">
         <div className="flex items-center">
           <div className="flex items-center gap-4 ">

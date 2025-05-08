@@ -2,9 +2,29 @@ import { message } from "antd";
 import supabase from "../../supabaseClient";
 //get all leaves
 export const getAllLeaves = async () => {
-  const { data, error } = await supabase.from("leaves").select("*");
-  if (error) message.error(error.message);
-  return data;
+  const { data, error } = await supabase.from("leaves").select(
+    `
+      *,
+      users:employee_id (
+        name,
+        specialty,
+        avatar
+      )
+    `
+  );
+
+  if (error) {
+    message.error(error.message);
+    return [];
+  }
+
+  // Flatten the user data into the leave object
+  return data.map((leave) => ({
+    ...leave,
+    name: leave.users?.name,
+    specialty: leave.users?.specialty,
+    avatar: leave.users?.avatar,
+  }));
 };
 //getting the total of leaves in each type
 export const fetchLeaveCounts = async (): Promise<Record<string, number>> => {
@@ -31,7 +51,6 @@ export const fetchLeaveCounts = async (): Promise<Record<string, number>> => {
       defaultCounts[type] += 1;
     }
   });
-
   return defaultCounts;
 };
 
@@ -49,5 +68,14 @@ export const fetchUserLeaves = async () => {
     .eq("employee_id", user.id);
 
   if (error) throw error;
+  return data;
+};
+//get leaves by status
+export const getLeavesByStatus = async (status: string) => {
+  const { data, error } = await supabase
+    .from("leaves")
+    .select("*")
+    .eq("status", status);
+  if (error) message.error(error.message);
   return data;
 };
