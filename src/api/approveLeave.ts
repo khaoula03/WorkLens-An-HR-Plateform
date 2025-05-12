@@ -1,10 +1,11 @@
 import supabase from "../../supabaseClient";
 
-export const approveLeave = async (leaveId: string) => {
+export const approveLeave = async (id: string) => {
+  console.log("leave id:", id);
   const { error, data: leavesData } = await supabase
     .from("leaves")
     .update({ status: "Approved" })
-    .eq("id", leaveId)
+    .eq("id", id)
     .select("*");
 
   if (error) {

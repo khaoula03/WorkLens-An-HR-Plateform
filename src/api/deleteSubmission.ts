@@ -3,7 +3,7 @@ import supabase from "../../supabaseClient";
 export const deleteSubmission = async (submissionId: string) => {
   const { data, error } = await supabase
     .from("job_submissions")
-    .delete()
+    .update({ status: "Rejected" })
     .eq("id", submissionId);
 
   if (error) {

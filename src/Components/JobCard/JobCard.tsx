@@ -53,7 +53,7 @@ const JobCard = ({ job, role, submissions }) => {
 
   return (
     <div className="w-auto h-auto max-w-[361.6px] gap-6 flex ">
-      <div className="w-full h-auto rounded-lg bg-white shadow-md">
+      <div className="w-full h-[280px] flex flex-col rounded-lg bg-white shadow-md">
         <div className="w-full h-auto flex-col flex px-6 pt-6 gap-3">
           <header className="flex gap-2 w-full h-auto items-center">
             <div className="w-full h-auto gap-3 flex items-center">
@@ -84,7 +84,7 @@ const JobCard = ({ job, role, submissions }) => {
             </div>
           </header>
 
-          <div className="text-sm font-normal text-[#667085] w-full h-auto">
+          <div className="text-sm font-normal text-[#667085] w-full h-[60px] overflow-hidden">
             {truncateText(description, 150)}
           </div>
           <div className="text-sm font-medium text-[#667085] w-full h-auto">
@@ -105,7 +105,7 @@ const JobCard = ({ job, role, submissions }) => {
 
         <hr className="w-auto h-[1px] bg-[#EAECF0]" />
 
-        <div className="w-full h-[53px] py-4 px-6 flex justify-end">
+        <div className="w-full h-[20px] py-4 px-6 flex justify-end">
           <Link
             to={`/job_details/${job.id}`}
             className="text-sm font-medium text-color-primary"

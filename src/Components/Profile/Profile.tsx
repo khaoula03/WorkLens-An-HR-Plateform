@@ -57,9 +57,15 @@ const Profile = ({ balance }: { balance?: number }) => {
             <p>Balance</p>
           </div>
           <div className="flex gap-4 items-center justify-between">
-            <p className="text-3xl font-bold text-gray-800">
+            <p
+              className={`text-3xl items-center font-bold ${
+                balance < 0 ? "text-red-500" : "text-gray-800"
+              }`}
+            >
               {balance < 10 && balance >= 0 ? `0${balance}` : balance}
+              {balance < 0 && " ⚠️"}
             </p>
+
             <img
               src={balanceIcon}
               alt={balanceIcon}

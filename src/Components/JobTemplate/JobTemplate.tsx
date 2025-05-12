@@ -9,6 +9,8 @@ import { addJob } from "../../api/addJob";
 import { useNavigate } from "react-router-dom";
 import supabase from "../../../supabaseClient";
 import { GetJobsById } from "../../api/getJobs";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { jobSchema } from "../../schemas/jobSchema";
 interface ITemplate {
   title: "Create" | "Update";
   subtitle: "Create A New Job" | "Update Job";
@@ -23,7 +25,8 @@ type FormValues = {
   job_image: string;
   deadline: dayjs.Dayjs | null;
 };
-
+const DEFAULT_IMAGE =
+  "https://qygsjzgabismjogcyysl.supabase.co/storage/v1/object/public/images//job.jpg";
 const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -62,7 +65,7 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
     mutationFn: updateJob,
     onSuccess: () => queryClient.invalidateQueries(["jobs", id]),
   });
-
+  const resolver = yupResolver(jobSchema);
   const {
     control,
     register,
@@ -70,6 +73,7 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
     formState: { errors },
     reset,
   } = useForm<FormValues>({
+    resolver,
     defaultValues: {
       title: "",
       description: "",
@@ -109,11 +113,11 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
 
     try {
       const imageUrl = await uploadImage();
-
+      const image = imageUrl || DEFAULT_IMAGE;
       const formattedData = {
         ...data,
         ...(jobId && { id: Number(jobId) }),
-        job_image: imageUrl,
+        job_image: image,
         deadline: data.deadline
           ? dayjs(data.deadline).format("YYYY-MM-DD")
           : null,
@@ -170,6 +174,11 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
                 className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
               ></input>
             </div>
+            {errors.title && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.title.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*description*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
@@ -189,6 +198,11 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
                 className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
               ></textarea>
             </div>
+            {errors.description && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.description.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*department*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
@@ -209,6 +223,11 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
                 className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
               ></input>
             </div>
+            {errors.department && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.department.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*upload job pic*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
@@ -262,10 +281,16 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
                 {...register("open_seats")}
                 name="open_seats"
                 type="number"
+                min={1}
                 placeholder="open seats"
                 className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
               ></input>
             </div>
+            {errors.open_seats && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.open_seats.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*skills*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
@@ -293,18 +318,27 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
                 render={({ field }) => (
                   <DatePicker
                     {...field}
+                    className="w-[512px] h-auto rounded-lg border px-[14px] py-[10px] "
                     onChange={(date) => field.onChange(date)}
                     format="YYYY-MM-DD"
                   />
                 )}
               />
             </div>
+            {errors.deadline && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.deadline.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             <footer className="w-full h-auto flex gap-[20px] justify-end items-center">
               <div className="flex w-auto h-auto gap-3">
                 <button
                   type="button"
-                  onClick={() => reset()}
+                  onClick={() => {
+                    reset();
+                    navigate("/jobs");
+                  }}
                   className="w-[79px] h-[40px] rounded-lg border py-[10px] px-4 gap-2 shadow-sm bg-transparent items-center"
                 >
                   <p className="text-sm font-medium text-[#344054]">Cancel</p>

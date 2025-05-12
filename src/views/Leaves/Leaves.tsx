@@ -31,7 +31,7 @@ const Leaves = () => {
   const [selectedType, setSelectedType] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [clickedButton, setClickedButton] = useState<
-    "View All" | "Approved" | "Pending"
+    "View All" | "Approved" | "Pending" | "Rejected"
   >("View All");
   const { data: statusFilteredData } = useQuery({
     queryKey: ["leaves", clickedButton],
@@ -39,10 +39,31 @@ const Leaves = () => {
       if (clickedButton === "View All") return getAllLeaves();
       return getLeavesByStatus(clickedButton);
     },
-    enabled: ["View All", "Approved", "Pending"].includes(clickedButton),
+    enabled: ["View All", "Approved", "Pending", "Rejected"].includes(
+      clickedButton
+    ),
   });
   const pageSize = 5;
-
+  const rejectLeave = useMutation({
+    mutationFn: deleteLeave,
+    onSuccess: () => {
+      message.success("Leave submission deleted");
+      queryClient.invalidateQueries(["leaves"]);
+    },
+    onError: (error) => {
+      message.error(error.message);
+    },
+  });
+  const acceptLeave = useMutation({
+    mutationFn: approveLeave,
+    onSuccess: () => {
+      message.success("Leave submission approved");
+      queryClient.invalidateQueries(["leaves"]);
+    },
+    onError: (error) => {
+      message.error(error.message);
+    },
+  });
   const { data: leaves, isLeavesLoading } = useQuery({
     queryKey: ["leaves"],
     queryFn: getAllLeaves,
@@ -67,26 +88,7 @@ const Leaves = () => {
     setActionType(action);
     setIsModalVisible(true);
   };
-  const rejectLeave = useMutation({
-    mutationFn: deleteLeave,
-    onSuccess: () => {
-      message.success("Leave submission deleted");
-      queryClient.invalidateQueries(["leaves"]);
-    },
-    onError: (error) => {
-      message.error(error.message);
-    },
-  });
-  const acceptLeave = useMutation({
-    mutationFn: approveLeave,
-    onSuccess: () => {
-      message.success("Leave submission approved");
-      queryClient.invalidateQueries(["leaves"]);
-    },
-    onError: (error) => {
-      message.error(error.message);
-    },
-  });
+
   const handleCancel = () => {
     setIsModalVisible(false); // Close the modal
   };
@@ -125,14 +127,14 @@ const Leaves = () => {
       render: (text, record) => (
         <div className="flex gap-6 items-center min-w-fit">
           <img
-            src={record?.avatar || AvatarIcon}
+            src={record?.user?.avatar || AvatarIcon}
             alt="avatar"
             className="min-w-10 h-10 rounded-full object-cover"
           />
           <div className="flex flex-col ">
-            <p className="font-semibold">{text}</p>
+            <p className="font-semibold">{record?.user?.name || "Unknown"}</p>
             <p className="text-gray-500 text-sm">
-              {record?.specialty || "No job title"}
+              {record?.user?.specialty || "No job title"}
             </p>
           </div>
         </div>
@@ -235,7 +237,7 @@ const Leaves = () => {
 
   if (isLeavesLoading) return <Spin />;
 
-  const filteredLeaveRequests = leaves?.filter(
+  const filteredLeaveRequests = statusFilteredData?.filter(
     (leave) => selectedType === "All" || leave.type === selectedType
   );
   const paginatedData = filteredLeaveRequests?.slice(
@@ -303,7 +305,6 @@ const Leaves = () => {
           <button
             onClick={() => {
               setClickedButton("Pending");
-              status = "pending";
             }}
             className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
               clickedButton === "Pending"
@@ -312,6 +313,18 @@ const Leaves = () => {
             }`}
           >
             <p>Pending</p>
+          </button>
+          <button
+            onClick={() => {
+              setClickedButton("Rejected");
+            }}
+            className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
+              clickedButton === "Rejected"
+                ? "text-color-primary bg-[#F9F5FF]"
+                : "text-[#667085]"
+            }`}
+          >
+            <p>Rejected</p>
           </button>
         </div>
         <Table

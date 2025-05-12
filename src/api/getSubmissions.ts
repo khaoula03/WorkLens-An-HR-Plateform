@@ -15,7 +15,8 @@ export const GetSubmissionsById = async (jobId: string) => {
       )
     `
     )
-    .eq("jobId", jobId);
+    .eq("jobId", jobId)
+    .order("created_at", { ascending: false });
   if (error) message.error(error.message);
   return data;
 };
@@ -24,13 +25,17 @@ export const getSubmissionsByStatus = async (status: string) => {
   const { data, error } = await supabase
     .from("job_submissions")
     .select("*")
-    .eq("status", status);
+    .eq("status", status)
+    .order("created_at", { ascending: false });
   if (error) message.error(error.message);
   return data;
 };
 //get all submissions
 export const getAllSubmissions = async () => {
-  const { data, error } = await supabase.from("job_submissions").select("*");
+  const { data, error } = await supabase
+    .from("job_submissions")
+    .select("*")
+    .order("created_at", { ascending: false });
   if (error) message.error(error.message);
   return data;
 };
@@ -45,8 +50,8 @@ export const getSubmissionsByUser = async () => {
   const { data, error } = await supabase
     .from("job_submissions")
     .select("*")
-    .eq("email", user.email);
-
+    .eq("email", user.email)
+    .order("created_at", { ascending: false });
   if (error) {
     console.error(error);
     throw new Error("Failed to fetch submissions");

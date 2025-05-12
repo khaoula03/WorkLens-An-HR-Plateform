@@ -499,7 +499,14 @@ const TemplateForm: FC = () => {
               <div className="flex w-auto h-auto gap-3">
                 <button
                   type="button"
-                  onClick={() => reset()}
+                  onClick={() => {
+                    reset();
+                    if (role === "admin") {
+                      navigate("/dashboard");
+                    } else {
+                      navigate("/home");
+                    }
+                  }}
                   className="w-[79px] h-[40px] rounded-lg border py-[10px] px-4 gap-2 shadow-sm bg-transparent items-center"
                 >
                   <p className="text-sm font-medium text-[#344054]">Cancel</p>

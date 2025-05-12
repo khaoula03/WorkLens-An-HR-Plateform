@@ -22,14 +22,14 @@ const ActivityTable = () => {
       render: (text, record) => (
         <div className="flex gap-6 items-center min-w-fit">
           <img
-            src={record?.avatar || AvatarIcon}
+            src={record?.user?.avatar || AvatarIcon}
             alt="avatar"
             className="min-w-10 h-10 rounded-full object-cover"
           />
           <div className="flex flex-col ">
-            <p className="font-semibold">{text}</p>
+            <p className="font-semibold">{record?.user?.name || "Unknown"}</p>
             <p className="text-gray-500 text-sm">
-              {record?.specialty || "No job title"}
+              {record?.user?.specialty || "No job title"}
             </p>
           </div>
         </div>

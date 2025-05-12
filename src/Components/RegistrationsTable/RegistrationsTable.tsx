@@ -44,7 +44,7 @@ const RegistrationsTable = () => {
   });
   const isAdmin = currentUser?.role === "admin";
   const [clickedButton, setClickedButton] = useState<
-    "View All" | "Approved" | "Pending"
+    "View All" | "Approved" | "Pending" | "Rejected"
   >("View All");
   const { data: statusFilteredData, isLoading: isFilteredLoading } = useQuery({
     queryKey: ["submissions", clickedButton],
@@ -52,7 +52,9 @@ const RegistrationsTable = () => {
       if (clickedButton === "View All") return getAllSubmissions();
       return getSubmissionsByStatus(clickedButton);
     },
-    enabled: ["View All", "Approved", "Pending"].includes(clickedButton),
+    enabled: ["View All", "Approved", "Pending", "Rejected"].includes(
+      clickedButton
+    ),
   });
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [currentSubmission, setCurrentSubmission] = useState(null);
@@ -333,7 +335,6 @@ const RegistrationsTable = () => {
           <button
             onClick={() => {
               setClickedButton("Pending");
-              status = "pending";
             }}
             className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
               clickedButton === "Pending"
@@ -342,6 +343,18 @@ const RegistrationsTable = () => {
             }`}
           >
             <p>Pending</p>
+          </button>
+          <button
+            onClick={() => {
+              setClickedButton("Rejected");
+            }}
+            className={`w-auto rounded-[6px] h-auto py-2 px-3 text-sm font-medium text-[#667085] ${
+              clickedButton === "Rejected"
+                ? "text-color-primary bg-[#F9F5FF]"
+                : "text-[#667085]"
+            }`}
+          >
+            <p>Rejected</p>
           </button>
         </div>
         <Table

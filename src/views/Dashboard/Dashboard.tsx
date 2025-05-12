@@ -1,13 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  fetchTotalLeaves,
-  fetchUserLeaves,
-  getAllLeaves,
-} from "../../api/getLeaves";
-import LeaveCard from "../../Components/LeaveCard/LeaveCard";
-import { Spin } from "antd";
-import dayjs from "dayjs";
-import Profile from "../../Components/Profile/Profile";
+import { fetchUserLeaves, getAllLeaves } from "../../api/getLeaves";
+import { Skeleton, Spin } from "antd";
 import { getMe } from "../../api/getMe";
 import { getAllUsers } from "../../api/getUser"; // Assuming you have an API for users
 import { getAllSubmissions } from "../../api/getSubmissions";
@@ -44,12 +37,7 @@ const Home = () => {
     queryFn: getAllUsers,
   });
 
-  if (isLoading)
-    return (
-      <div>
-        <Spin />
-      </div>
-    );
+  if (isLoading) return <Spin />;
   if (isError)
     return (
       <p className="text-red-600 font-semibold"> Could not load leave data.</p>
@@ -64,7 +52,7 @@ const Home = () => {
   return (
     <div className="flex px-8 mt-[38px] gap-8 justify-between">
       <div className="flex flex-col gap-8">
-        <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-between">
           <Cards key="submissions" type="Submissions" count={submissionCount} />
           <Cards key="employees" type="Employees" count={employeeCount} />
           <Cards

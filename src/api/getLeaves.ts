@@ -2,22 +2,14 @@ import { message } from "antd";
 import supabase from "../../supabaseClient";
 //get all leaves
 export const getAllLeaves = async () => {
-  const { data, error } = await supabase.from("leaves").select(
-    `
-      *,
-      users:employee_id (
-        name,
-        specialty,
-        avatar
-      )
-    `
-  );
-
+  const { data, error } = await supabase
+    .from("leaves")
+    .select("*, user:users(name, avatar, specialty)")
+    .order("created_at", { ascending: false });
   if (error) {
     message.error(error.message);
     return [];
   }
-
   // Flatten the user data into the leave object
   return data.map((leave) => ({
     ...leave,
@@ -44,7 +36,6 @@ export const fetchLeaveCounts = async (): Promise<Record<string, number>> => {
     Personal: 0,
     Casual: 0,
   };
-
   data.forEach((leave) => {
     const type = leave.type;
     if (type && Object.keys(defaultCounts).includes(type)) {
@@ -53,7 +44,6 @@ export const fetchLeaveCounts = async (): Promise<Record<string, number>> => {
   });
   return defaultCounts;
 };
-
 //get leaves of current user
 export const fetchUserLeaves = async () => {
   const {
@@ -74,8 +64,9 @@ export const fetchUserLeaves = async () => {
 export const getLeavesByStatus = async (status: string) => {
   const { data, error } = await supabase
     .from("leaves")
-    .select("*")
-    .eq("status", status);
+    .select("*, user:users(name, avatar, specialty)")
+    .eq("status", status)
+    .order("created_at", { ascending: false });
   if (error) message.error(error.message);
   return data;
 };

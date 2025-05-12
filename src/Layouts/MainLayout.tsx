@@ -11,7 +11,7 @@ import settings from "../assets/icons/settings.png";
 import avatar from "../assets/images/girl.jpg";
 import { handleLogout } from "../api/logout";
 import { useUserRole } from "../api/getUser";
-import { Skeleton, Spin } from "antd";
+import { Skeleton } from "antd";
 import supabase from "../../supabaseClient";
 import { GrLogout } from "react-icons/gr";
 import { useQuery } from "@tanstack/react-query";
@@ -27,30 +27,33 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
   });
   // Fetch user session info
   useEffect(() => {
-    const fetchUserInfo = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      console.log(session);
-      const email = session?.user.email || "";
-      let name =
-        session?.user.user_metadata?.full_name ||
-        session?.user.user_metadata?.name ||
-        "";
+    const storedUserInfo = localStorage.getItem("userInfo");
+    if (storedUserInfo) {
+      setUserInfo(JSON.parse(storedUserInfo));
+    } else {
+      const fetchUserInfo = async () => {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
 
-      const { data: profile, error: profileErr } = await supabase
-        .from("users")
-        .select("name,avatar")
-        .eq("id", session?.user.id)
-        .single();
-
-      if (!profileErr && profile?.name) name = profile.name;
-      const avatar = profile?.avatar || "";
-      setUserInfo({ email, name, avatar });
-      console.log(userInfo);
-    };
-
-    fetchUserInfo();
+        const email = session?.user.email || "";
+        let name =
+          session?.user.user_metadata?.full_name ||
+          session?.user.user_metadata?.name ||
+          "";
+        const { data: profile, error: profileErr } = await supabase
+          .from("users")
+          .select("name,avatar")
+          .eq("id", session?.user.id)
+          .single();
+        if (!profileErr && profile?.name) name = profile.name;
+        const avatar = profile?.avatar || "";
+        const userData = { email, name, avatar };
+        setUserInfo(userData);
+        localStorage.setItem("userInfo", JSON.stringify(userData));
+      };
+      fetchUserInfo();
+    }
   }, []);
   const isActive = (path: string) => location.pathname === path;
   const { role, loading } = useUserRole();
