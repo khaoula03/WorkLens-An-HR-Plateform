@@ -13,12 +13,12 @@ import { getSubmissionDetailsById } from "../../api/getSubmissions";
 const SubmissionDetails = () => {
   //get the id from the url
   const { id } = useParams<{ id: string }>();
-  //getting user details by id
+  //getting submission details by id
   const { data: user } = useQuery({
     queryKey: ["job", id],
     queryFn: () => getSubmissionDetailsById(id),
   });
-  console.log(user);
+
   // Fetch the resume data
   const {
     data: resumeData,

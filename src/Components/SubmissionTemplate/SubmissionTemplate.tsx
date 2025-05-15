@@ -1,24 +1,26 @@
 import { Controller, useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
-
-import UploadLetter from "../UploadLetter/UploadLetter";
 import { useNavigate, useParams } from "react-router-dom";
 import { Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { Input, message, Select } from "antd";
 import TimezoneSelect from "react-timezone-select";
 import { COUNTRIES } from "../../Constants/Countries/Countries";
-import dayjs from "dayjs";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TextArea from "antd/es/input/TextArea";
 import { addSubmission } from "../../api/addSubmission";
 import supabase from "../../../supabaseClient";
-
+import { submissionSchema } from "../../schemas/submissionSchema";
+import { yupResolver } from "@hookform/resolvers/yup";
+import SubmissionImageUploader from "../SubmissionImageUploader/SubmissionImageUploader";
+import { ISubmission } from "../../types";
+import ResumeUploader from "../ResumeUploader/ResumeUploader";
+import LetterUploader from "../LetterUploader/LetterUploader";
 const SubmissionTemplate = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-
-  const [userInfo, setUserInfo] = useState({ name: "", email: "" });
+  const [userId, setUserId] = useState<string | null>(null);
+  const [uploadedImageUrl] = useState<string>("");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [uploadedResume, setUploadedResume] = useState<File | null>(null);
   const [uploadedLetter, setUploadedLetter] = useState<File | null>(null);
@@ -28,20 +30,25 @@ const SubmissionTemplate = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
-
+  const [userData, setUserData] = useState<ISubmission | null>(null);
   const [selectedTimezone, setSelectedTimezone] = useState(
     Intl.DateTimeFormat().resolvedOptions().timeZone
   );
-
+  const resolver = yupResolver(submissionSchema);
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
     reset,
   } = useForm({
+    resolver,
     defaultValues: {
       full_name: "",
       email: "",
+      profile_image: "",
+      resume: "",
+      letter: "",
       phone_number: "",
       job: "",
       country: "",
@@ -49,68 +56,38 @@ const SubmissionTemplate = () => {
       bio: "",
     },
   });
-  const uploadImage = async () => {
-    if (!uploadedFile) return null;
+  // Fetch logged-in user's data
+  useEffect(() => {
+    const fetchUser = async () => {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+      if (sessionError || !session?.user) return;
+      const id = session.user.id;
+      setUserId(id);
+      const { data: userData, error: userErr } = await supabase
+        .from("users")
+        .select("*")
+        .eq("id", id)
+        .single();
+      if (userErr) {
+        console.error("Failed to fetch user:", userErr.message);
+        return;
+      }
+      setUserData(userData);
+      reset({
+        full_name: userData.name || "",
+        email: userData.email || "",
+        job: userData.specialty || "",
+      });
+      if (userData.avatar) {
+        setImagePreview(userData.avatar);
+      }
+    };
 
-    const fileExt = uploadedFile.name.split(".").pop();
-    const fileName = `profiles/submission-${Date.now()}.${fileExt}`;
-
-    const { data, error } = await supabase.storage
-      .from("submissions")
-      .upload(fileName, uploadedFile);
-
-    if (error) {
-      setUploadError(error.message);
-      return "";
-    }
-
-    const { data: publicData } = supabase.storage
-      .from("submissions")
-      .getPublicUrl(data.path);
-    return publicData.publicUrl;
-  };
-  const uploadResume = async () => {
-    if (!uploadedResume) return null;
-
-    const resumeExt = uploadedResume.name.split(".").pop();
-    const resumeName = `resumes/resume-${Date.now()}.${resumeExt}`;
-
-    const { data, error } = await supabase.storage
-      .from("resumes")
-      .upload(resumeName, uploadedResume);
-
-    if (error) {
-      setUploadError(error.message);
-      return "";
-    }
-
-    const { data: publicData } = supabase.storage
-      .from("resumes")
-      .getPublicUrl(data.path);
-
-    return publicData.publicUrl;
-  };
-  const uploadLetter = async () => {
-    if (!uploadedLetter) return null;
-
-    const letterExt = uploadedLetter.name.split(".").pop();
-    const letterName = `lettres/lettres-${Date.now()}.${letterExt}`;
-
-    const { data, error } = await supabase.storage
-      .from("lettres")
-      .upload(letterName, uploadedLetter);
-
-    if (error) {
-      setUploadError(error.message);
-      return "";
-    }
-
-    const { data: publicData } = supabase.storage
-      .from("lettres")
-      .getPublicUrl(data.path);
-
-    return publicData.publicUrl;
-  };
+    fetchUser();
+  }, [reset]);
 
   const { mutate } = useMutation({
     mutationFn: addSubmission,
@@ -128,21 +105,10 @@ const SubmissionTemplate = () => {
     setLoading(true);
 
     try {
-      const imageUrl = await uploadImage();
-      const resumeUrl = await uploadResume();
-      const letterUrl = await uploadLetter();
-      if (!imageUrl) {
-        setError("Profile image is required.");
-        message.error("Please upload a profile image.");
-        setLoading(false);
-        return;
-      }
       const formattedData = {
         ...data,
         jobId: Number(id),
-        profile_image: imageUrl,
-        resume: resumeUrl,
-        letter: letterUrl,
+        profile_image: data.profile_image,
       };
 
       if (id) {
@@ -199,6 +165,11 @@ const SubmissionTemplate = () => {
                 )}
               />
             </div>
+            {errors.full_name && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.full_name.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
 
             {/* Email */}
@@ -223,6 +194,11 @@ const SubmissionTemplate = () => {
                 )}
               />
             </div>
+            {errors.email && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.email.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
 
             {/* Phone Number */}
@@ -244,6 +220,11 @@ const SubmissionTemplate = () => {
                 )}
               />
             </div>
+            {errors.phone_number && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.phone_number.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*upload job pic*/}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
@@ -256,36 +237,10 @@ const SubmissionTemplate = () => {
                   This will be displayed on Job profile.
                 </span>
               </label>
-              <div className="w-[428px] h-auto rounded-lg ">
-                <Upload.Dragger
-                  name="profile_image"
-                  accept="image/*"
-                  maxCount={1}
-                  beforeUpload={(file) => {
-                    setUploadedFile(file);
-                    setImagePreview(URL.createObjectURL(file));
-                    return false;
-                  }}
-                  showUploadList={false}
-                >
-                  <p className="ant-upload-drag-icon">
-                    <InboxOutlined />
-                  </p>
-                  <p className="ant-upload-text">
-                    Click or drag file to this area to upload
-                  </p>
-                  <p className="ant-upload-hint">
-                    Supports only single image uploads.
-                  </p>
-                </Upload.Dragger>
-                {imagePreview && (
-                  <img
-                    src={imagePreview}
-                    alt="Preview"
-                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
-                  />
-                )}
-              </div>
+              <SubmissionImageUploader
+                setUploadedImageUrl={(url) => setValue("profile_image", url)}
+                initialImageUrl={userData?.profile_image}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
 
@@ -308,6 +263,9 @@ const SubmissionTemplate = () => {
                 )}
               />
             </div>
+            {errors.job && (
+              <p className="text-sm text-red-500 mt-1">{errors.job.message}</p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
 
             {/* Country */}
@@ -339,8 +297,12 @@ const SubmissionTemplate = () => {
                 )}
               />
             </div>
+            {errors.country && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.country.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-
             {/* Timezone */}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base">
@@ -362,7 +324,6 @@ const SubmissionTemplate = () => {
               </div>
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-
             {/* Bio */}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base flex flex-col">
@@ -385,6 +346,9 @@ const SubmissionTemplate = () => {
                 )}
               />
             </div>
+            {errors.bio && (
+              <p className="text-sm text-red-500 mt-1">{errors.bio.message}</p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/* Resume */}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
@@ -393,37 +357,15 @@ const SubmissionTemplate = () => {
                   Attach your resume
                 </span>
               </label>
-              <div className="w-[428px] h-auto rounded-lg ">
-                <Upload.Dragger
-                  name="resume"
-                  accept=".pdf,.doc,.docx"
-                  maxCount={1}
-                  beforeUpload={(resume) => {
-                    setUploadedResume(resume);
-                    setresumePreview(URL.createObjectURL(resume));
-                    return false;
-                  }}
-                  showUploadList={false}
-                >
-                  <p className="ant-upload-drag-icon">
-                    <InboxOutlined />
-                  </p>
-                  <p className="ant-upload-text">
-                    Click or drag file to this area to upload
-                  </p>
-                  <p className="ant-upload-hint">
-                    Supports only single file uploads.
-                  </p>
-                </Upload.Dragger>
-                {resumePreview && (
-                  <img
-                    src={resumePreview}
-                    alt="resumePreview"
-                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
-                  />
-                )}
-              </div>
+              <ResumeUploader
+                setUploadedResumeUrl={(url) => setValue("resume", url)}
+              />
             </div>
+            {errors.resume && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.resume.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/* Motivation Letter */}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
@@ -432,37 +374,15 @@ const SubmissionTemplate = () => {
                   Attach motivation letter
                 </span>
               </label>
-              <div className="w-[428px] h-auto rounded-lg ">
-                <Upload.Dragger
-                  name="letter"
-                  accept=".pdf,.doc,.docx"
-                  maxCount={1}
-                  beforeUpload={(letter) => {
-                    setUploadedLetter(letter);
-                    setletterPreview(URL.createObjectURL(letter));
-                    return false;
-                  }}
-                  showUploadList={false}
-                >
-                  <p className="ant-upload-drag-icon">
-                    <InboxOutlined />
-                  </p>
-                  <p className="ant-upload-text">
-                    Click or drag file to this area to upload
-                  </p>
-                  <p className="ant-upload-hint">
-                    Supports only single file uploads.
-                  </p>
-                </Upload.Dragger>
-                {letterPreview && (
-                  <img
-                    src={letterPreview}
-                    alt="letterPreview"
-                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
-                  />
-                )}
-              </div>
+              <LetterUploader
+                setUploadedLetterUrl={(url) => setValue("letter", url)}
+              />
             </div>
+            {errors.letter && (
+              <p className="text-sm text-red-500 mt-1">
+                {errors.letter.message}
+              </p>
+            )}
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/* Buttons */}
             <footer className="w-full h-auto flex gap-[20px] justify-end items-center">

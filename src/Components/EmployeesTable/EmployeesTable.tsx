@@ -10,6 +10,7 @@ import { FcFullTrash } from "react-icons/fc";
 import { DEPARTMENTS } from "../../Constants/Departments/Departments";
 import { getAllJobs } from "../../api/getJobs";
 import ExportButton from "../ExportButton/ExportButton";
+import Search from "antd/es/transfer/search";
 
 const EmployeesTable = () => {
   const queryClient = useQueryClient();
@@ -25,7 +26,8 @@ const EmployeesTable = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedDepartment, setSelectedDepartment] = useState<string>("All");
   const [selectedJob, setSelectedJob] = useState<string>("All");
-
+  const showClearAll = selectedJob !== "All" || selectedDepartment !== "All";
+  const [searchTerm, setSearchTerm] = useState("");
   const handleDepartmentChange = (value: string) => {
     setSelectedDepartment(value);
     setCurrentPage(1); // reset the table to the first page upon filtering
@@ -67,6 +69,11 @@ const EmployeesTable = () => {
 
   const handleCancel = () => {
     setIsModalVisible(false); // Close the modal
+  };
+  const handleClearAll = () => {
+    setSelectedJob("All");
+    setSelectedDepartment("All");
+    setCurrentPage(1);
   };
 
   const handleRowSelectionChange = (selectedRowKeys) => {
@@ -161,7 +168,16 @@ const EmployeesTable = () => {
       (user) =>
         selectedDepartment === "All" || user.department === selectedDepartment
     )
-    ?.filter((user) => selectedJob === "All" || user.specialty === selectedJob);
+    ?.filter((user) => selectedJob === "All" || user.specialty === selectedJob)
+    ?.filter((sub) => {
+      if (!searchTerm) return true;
+
+      const lowerSearch = searchTerm.toLowerCase();
+      return (
+        sub.name?.toLowerCase().includes(lowerSearch) ||
+        sub.email?.toLowerCase().includes(lowerSearch)
+      );
+    });
 
   const paginatedData = filteredUsers?.slice(
     (currentPage - 1) * pageSize,
@@ -178,6 +194,13 @@ const EmployeesTable = () => {
     <>
       <ExportButton data={users} fileName="users.xlsx" />
       <div className="flex flex-col gap-4 ">
+        <div className="w-[300px] ">
+          <Search
+            placeholder="Search"
+            allowClear
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
         <div className="flex items-center">
           <div className="flex items-center gap-4 ">
             <span className="font-semibold text-lg text-color-primary">
@@ -216,6 +239,14 @@ const EmployeesTable = () => {
               ))}
             </Select>
           </div>
+          {showClearAll && (
+            <Button
+              onClick={handleClearAll}
+              className="ml-4 bg-[#FEE4E2] text-[#B42318] border-none font-semibold"
+            >
+              Clear All
+            </Button>
+          )}
         </div>
         <Table
           columns={columns}

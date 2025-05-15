@@ -1,8 +1,7 @@
 import { FC, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { InboxOutlined } from "@ant-design/icons";
-import { DatePicker, Input, Select, Upload, message } from "antd";
+import { DatePicker, Input, Select, message } from "antd";
 import supabase from "../../../supabaseClient";
 import { useNavigate } from "react-router-dom";
 import { updateUser } from "../../api/updateUser";
@@ -10,6 +9,8 @@ import { DEPARTMENTS } from "../../Constants/Departments/Departments";
 import { useUserRole } from "../../api/getUser";
 import dayjs from "dayjs";
 import TextArea from "antd/es/input/TextArea";
+import ImageUploader from "../ImageUploader/ImageUploader";
+import ResumeUploader from "../ResumeUploader/ResumeUploader";
 interface ProfileFormValues {
   name: string;
   email: string;
@@ -20,27 +21,25 @@ interface ProfileFormValues {
   specialty: string;
   phone_number: string;
   experience: string;
+  resume: string;
 }
-
 const TemplateForm: FC = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [uploadedResume, setUploadedResume] = useState<File | null>(null);
+  const [uploadedImageUrl] = useState<string>("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [resumePreview, setresumePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const { role, loading: roleLoading } = useUserRole();
+  const { role } = useUserRole();
+  const [userData, setUserData] = useState<ProfileFormValues | null>(null);
 
   const {
     control,
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
   } = useForm<ProfileFormValues>({
     defaultValues: {
       name: "",
@@ -52,6 +51,7 @@ const TemplateForm: FC = () => {
       specialty: "",
       phone_number: "",
       experience: "",
+      resume: "",
     },
   });
 
@@ -62,12 +62,9 @@ const TemplateForm: FC = () => {
         data: { session },
         error: sessionError,
       } = await supabase.auth.getSession();
-
       if (sessionError || !session?.user) return;
-
       const id = session.user.id;
       setUserId(id);
-
       const { data: userData, error: userErr } = await supabase
         .from("users")
         .select("*")
@@ -78,7 +75,7 @@ const TemplateForm: FC = () => {
         console.error("Failed to fetch user:", userErr.message);
         return;
       }
-
+      setUserData(userData); //so that i can use the userData outside useEffect
       reset({
         name: userData.name || "",
         email: userData.email || "",
@@ -89,69 +86,23 @@ const TemplateForm: FC = () => {
         specialty: userData.specialty || "",
         phone_number: userData.phone_number || "",
         experience: userData.experience || "",
+        resume: userData.resume || "",
       });
 
       if (userData.avatar) {
-        setImagePreview(userData.profile_image);
+        setImagePreview(userData.avatar);
       }
     };
-
     fetchUser();
   }, [reset]);
-
-  // Image upload logic
-  const uploadImage = async () => {
-    if (!uploadedFile) return "";
-
-    const fileExt = uploadedFile.name.split(".").pop();
-    const fileName = `avatars/profile-${Date.now()}.${fileExt}`;
-
-    const { data, error } = await supabase.storage
-      .from("users")
-      .upload(fileName, uploadedFile);
-
-    if (error) {
-      setError(error.message);
-      return "";
-    }
-
-    const { data: publicUrlData } = supabase.storage
-      .from("users")
-      .getPublicUrl(data.path);
-
-    return publicUrlData?.publicUrl || "";
-  };
-  const uploadResume = async () => {
-    if (!uploadedResume) return null;
-
-    const resumeExt = uploadedResume.name.split(".").pop();
-    const resumeName = `resumes/UserResume-${Date.now()}.${resumeExt}`;
-
-    const { data, error } = await supabase.storage
-      .from("resumes")
-      .upload(resumeName, uploadedResume);
-
-    if (error) {
-      setUploadError(error.message);
-      return "";
-    }
-
-    const { data: publicData } = supabase.storage
-      .from("resumes")
-      .getPublicUrl(data.path);
-
-    return publicData.publicUrl;
-  };
-
   const updateMutation = useMutation({
     mutationFn: updateUser,
     onSuccess: () => {
       queryClient.invalidateQueries(["me"]);
-      message.success("Profile updated successfully.");
       if (role === "admin") {
         navigate("/dashboard");
       } else {
-        navigate("/home"); //routing config is needed since the home page for employees is on the "/" not "/home"
+        navigate("/home");
       }
     },
     onError: (err) => {
@@ -165,13 +116,10 @@ const TemplateForm: FC = () => {
     setError(null);
 
     try {
-      const imageUrl = await uploadImage();
-      const resumeUrl = await uploadResume();
       const updatedData = {
         ...formData,
         id: userId,
-        avatar: imageUrl || imagePreview || "",
-        resume: resumeUrl || "",
+        avatar: uploadedImageUrl || imagePreview || "",
       };
 
       updateMutation.mutate(updatedData);
@@ -361,8 +309,7 @@ const TemplateForm: FC = () => {
               />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
-
-            {/* Upload Profile Picture */}
+            {/* Profile Picture */}
             <div className="flex items-center justify-between w-full gap-3">
               <label className="flex flex-col text-base font-medium text-[#344054]">
                 <span>Upload Profile Picture</span>
@@ -370,131 +317,82 @@ const TemplateForm: FC = () => {
                   Displayed on your profile
                 </span>
               </label>
-              <div className="w-[428px]">
-                <Upload.Dragger
-                  name="avatar"
-                  accept="image/*"
-                  maxCount={1}
-                  showUploadList={false}
-                  beforeUpload={(file) => {
-                    setUploadedFile(file);
-                    setImagePreview(URL.createObjectURL(file));
-                    return false;
-                  }}
-                >
-                  <p className="ant-upload-drag-icon">
-                    <InboxOutlined />
-                  </p>
-                  <p className="ant-upload-text">
-                    Click or drag file to this area to upload
-                  </p>
-                  <p className="ant-upload-hint">
-                    Supports only image uploads.
-                  </p>
-                </Upload.Dragger>
-                {imagePreview && (
-                  <img
-                    src={imagePreview}
-                    alt="Preview"
-                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
-                  />
-                )}
-              </div>
+              <ImageUploader
+                setUploadedImageUrl={(url) => setValue("avatar", url)}
+                initialImageUrl={userData?.avatar}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/* Resume */}
             <div className="gap-3 w-full h-auto justify-between items-center flex">
               <label className="text-[#344054] font-medium text-base flex flex-col">
                 <span className="text-base font-medium text-[#344054]">
-                  Attach your resume
+                  Upload Resume
+                </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  Attach a PDF, DOC or DOCX file
                 </span>
               </label>
-              <div className="w-[428px] h-auto rounded-lg ">
-                <Upload.Dragger
-                  name="resume"
-                  accept=".pdf,.doc,.docx"
-                  maxCount={1}
-                  beforeUpload={(resume) => {
-                    setUploadedResume(resume);
-                    setresumePreview(URL.createObjectURL(resume));
-                    return false;
-                  }}
-                  showUploadList={false}
-                >
-                  <p className="ant-upload-drag-icon">
-                    <InboxOutlined />
-                  </p>
-                  <p className="ant-upload-text">
-                    Click or drag file to this area to upload
-                  </p>
-                  <p className="ant-upload-hint">
-                    Supports only single file uploads.
-                  </p>
-                </Upload.Dragger>
-                {resumePreview && (
-                  <img
-                    src={resumePreview}
-                    alt="resumePreview"
-                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
-                  />
-                )}
+              <div className="w-[428px]">
+                <ResumeUploader
+                  setUploadedResumeUrl={(url) => setValue("resume", url)}
+                  initialResumeUrl={userData?.resume}
+                />
               </div>
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*hiring date*/}
-            {role === "admin" && (
-              <div className="gap-3 w-full h-auto justify-between items-center flex">
-                <label className="text-[#344054] font-medium text-base ">
-                  <span className="text-base font-medium text-[#344054] flex flex-col">
-                    Hiring Date
-                  </span>
-                  <span className="text-sm font-normal text-[#667085]">
-                    {" "}
-                    Enter hiring date
-                  </span>
-                </label>
-                <Controller
-                  name="hiring_date"
-                  control={control}
-                  render={({ field }) => (
-                    <DatePicker
-                      {...field}
-                      onChange={(date) =>
-                        field.onChange(date ? date.format("YYYY-MM-DD") : "")
-                      }
-                      value={field.value ? dayjs(field.value) : null}
-                      format="YYYY-MM-DD"
-                    />
-                  )}
-                />
-              </div>
-            )}
+            <div className="gap-3 w-full h-auto justify-between items-center flex">
+              <label className="text-[#344054] font-medium text-base ">
+                <span className="text-base font-medium text-[#344054] flex flex-col">
+                  Hiring Date
+                </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  {" "}
+                  Enter hiring date
+                </span>
+              </label>
+              <Controller
+                name="hiring_date"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    {...field}
+                    onChange={(date) =>
+                      field.onChange(date ? date.format("YYYY-MM-DD") : "")
+                    }
+                    value={field.value ? dayjs(field.value) : null}
+                    format="YYYY-MM-DD"
+                    disabled={role !== "admin"} //disabled if not admin
+                  />
+                )}
+              />
+            </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*rate per month*/}
-            {role === "admin" && (
-              <div className="gap-3 w-full h-auto justify-between items-center flex">
-                <label className="text-[#344054] font-medium text-base flex flex-col ">
-                  <span className="text-base font-medium text-[#344054]">
-                    Rate per month
-                  </span>
-                  <span className="text-sm font-normal text-[#667085]">
-                    {" "}
-                    This will be displayed on your profile.
-                  </span>
-                </label>
-                <Controller
-                  name="rate_per_month"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="Enter rate per month"
-                      className="w-[512px]"
-                    />
-                  )}
-                />
-              </div>
-            )}
+            <div className="gap-3 w-full h-auto justify-between items-center flex">
+              <label className="text-[#344054] font-medium text-base flex flex-col ">
+                <span className="text-base font-medium text-[#344054]">
+                  Rate per month
+                </span>
+                <span className="text-sm font-normal text-[#667085]">
+                  {" "}
+                  This will be displayed on your profile.
+                </span>
+              </label>
+              <Controller
+                name="rate_per_month"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder="Enter rate per month"
+                    className="w-[512px]"
+                    disabled={role !== "admin"} //disabled if not admin
+                  />
+                )}
+              />
+            </div>
             <footer className="w-full h-auto flex gap-[20px] justify-end items-center">
               <div className="flex w-auto h-auto gap-3">
                 <button

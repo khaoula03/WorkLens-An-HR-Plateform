@@ -80,6 +80,10 @@ const ActivityTable = () => {
               : "blue"
           }
         >
+          {type === "Vacation" && "🏖️"}
+          {type === "Sick" && "🤒"}
+          {type === "Casual" && "☕️"}
+          {type === "Personal" && "💭"}
           {type}
         </Tag>
       ),
@@ -101,6 +105,9 @@ const ActivityTable = () => {
               : "red"
           }
         >
+          {status === "Approved" && "  ✅"}
+          {status === "Rejected" && "  ❌ "}
+          {status === "Pending" && "  ⏳"}
           {status}
         </Tag>
       ),

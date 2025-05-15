@@ -175,7 +175,7 @@ const Leaves = () => {
       width: 180,
       render: (type: string) => (
         <Tag
-          className="rounded-xl font-semibold "
+          className="rounded-xl font-semibold"
           color={
             type === "Vacation"
               ? "volcano"
@@ -186,6 +186,10 @@ const Leaves = () => {
               : "blue"
           }
         >
+          {type === "Vacation" && "🏖️"}
+          {type === "Sick" && "🤒"}
+          {type === "Casual" && "☕️"}
+          {type === "Personal" && "💭"}
           {type}
         </Tag>
       ),
@@ -207,6 +211,9 @@ const Leaves = () => {
               : "red"
           }
         >
+          {status === "Approved" && "  ✅"}
+          {status === "Rejected" && "  ❌ "}
+          {status === "Pending" && "  ⏳"}
           {status}
         </Tag>
       ),

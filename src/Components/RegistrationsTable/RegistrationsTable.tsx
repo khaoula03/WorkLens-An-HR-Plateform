@@ -25,6 +25,7 @@ import ApproveModal from "../ApproveModal/ApproveModal";
 import { FcFullTrash } from "react-icons/fc";
 import { getAllJobs } from "../../api/getJobs";
 import { getMe } from "../../api/getMe";
+import Search from "antd/es/transfer/search";
 
 const RegistrationsTable = () => {
   const queryClient = useQueryClient();
@@ -64,6 +65,11 @@ const RegistrationsTable = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedJob, setSelectedJob] = useState<string>("All");
   const [selectedDepartment, setSelectedDepartment] = useState<string>("All");
+  const showClearAll =
+    clickedButton !== "View All" ||
+    selectedJob !== "All" ||
+    selectedDepartment !== "All";
+  const [searchTerm, setSearchTerm] = useState("");
 
   const handleJobChange = (value: string) => {
     setSelectedJob(value);
@@ -136,6 +142,13 @@ const RegistrationsTable = () => {
       rejectSubmission.mutate(id);
     });
   };
+  const handleClearAll = () => {
+    setClickedButton("View All");
+    setSelectedJob("All");
+    setSelectedDepartment("All");
+    setCurrentPage(1);
+  };
+
   const baseColumns = [
     {
       title: (
@@ -196,6 +209,7 @@ const RegistrationsTable = () => {
       width: 180,
       render: (status: string) => (
         <Tag
+          className="rounded-xl font-semibold"
           color={
             status === "Pending"
               ? "orange"
@@ -204,6 +218,9 @@ const RegistrationsTable = () => {
               : "red"
           }
         >
+          {status === "Approved" && "✅"}
+          {status === "Rejected" && "❌ "}
+          {status === "Pending" && "⏳"}
           {status}
         </Tag>
       ),
@@ -237,13 +254,19 @@ const RegistrationsTable = () => {
   };
   //if its an admin then show actions , else dont
   const columns = isAdmin ? [...baseColumns, adminActionsColumn] : baseColumns;
-  const enrichedSubmissions = statusFilteredData?.filter((sub) => {
-    // Only get current user submissions if he is not an admin
-    if (!isAdmin) {
-      return sub.email === currentUser?.email;
-    }
-    return true;
-  });
+  const enrichedSubmissions = statusFilteredData
+    ?.filter((sub) => {
+      // If not admin, only return submissions by current user
+      if (!isAdmin) return sub.email === currentUser?.email;
+      return true; // for admin, keep all
+    })
+    ?.map((sub) => {
+      const jobMatch = jobs?.find((job) => job.title === sub.job);
+      return {
+        ...sub,
+        department: jobMatch?.department || "Unknown", // enrich with department info
+      };
+    });
   if (isLoading || isUserLoading) return <Spin />;
 
   const filteredSubmissions = enrichedSubmissions
@@ -251,11 +274,22 @@ const RegistrationsTable = () => {
       (sub) =>
         selectedDepartment === "All" || sub.department === selectedDepartment
     )
-    ?.filter((sub) => selectedJob === "All" || sub.job === selectedJob);
+    ?.filter((sub) => selectedJob === "All" || sub.job === selectedJob)
+    ?.filter((sub) => {
+      if (!searchTerm) return true;
+
+      const lowerSearch = searchTerm.toLowerCase();
+      return (
+        sub.name?.toLowerCase().includes(lowerSearch) ||
+        sub.email?.toLowerCase().includes(lowerSearch)
+      );
+    });
+
   const paginatedData = filteredSubmissions?.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
+
   const rowSelection = {
     selectedRowKeys,
     onChange: handleRowSelectionChange,
@@ -265,6 +299,13 @@ const RegistrationsTable = () => {
   return submissions && submissions.length > 0 ? (
     <>
       <div className="flex flex-col gap-4 overflow-x-auto">
+        <div className="w-[300px] my-2">
+          <Search
+            placeholder="Search"
+            allowClear
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
         <div className="flex items-center">
           <div className="flex items-center gap-4 justify-end">
             <span className="font-semibold text-lg text-color-primary">
@@ -306,6 +347,14 @@ const RegistrationsTable = () => {
               ))}
             </Select>
           </div>
+          {showClearAll && (
+            <Button
+              onClick={handleClearAll}
+              className="ml-4 bg-[#FEE4E2] text-[#B42318] border-none font-semibold"
+            >
+              Clear All
+            </Button>
+          )}
         </div>
         <div className="w-full h-auto gap-6 flex mt-4">
           <button

@@ -1,4 +1,3 @@
-import ExportButton from "../../Components/ExportButton/ExportButton";
 import RegistrationsTable from "../../Components/RegistrationsTable/RegistrationsTable";
 
 const Registrations = () => {

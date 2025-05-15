@@ -1,5 +1,4 @@
 import EmployeesTable from "../../Components/EmployeesTable/EmployeesTable";
-import ExportButton from "../../Components/ExportButton/ExportButton";
 
 const Employees = () => {
   return (

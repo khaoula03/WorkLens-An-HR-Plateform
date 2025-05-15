@@ -97,7 +97,7 @@ const LeavesTable = ({ isAdmin = false }) => {
       width: 180,
       render: (type: string) => (
         <Tag
-          className="rounded-xl font-semibold "
+          className="rounded-xl font-semibold"
           color={
             type === "Vacation"
               ? "volcano"
@@ -108,6 +108,10 @@ const LeavesTable = ({ isAdmin = false }) => {
               : "blue"
           }
         >
+          {type === "Vacation" && "🏖️"}
+          {type === "Sick" && "🤒"}
+          {type === "Casual" && "☕️"}
+          {type === "Personal" && "💭"}
           {type}
         </Tag>
       ),
@@ -129,6 +133,9 @@ const LeavesTable = ({ isAdmin = false }) => {
               : "red"
           }
         >
+          {status === "Approved" && "  ✅"}
+          {status === "Rejected" && "  ❌ "}
+          {status === "Pending" && "  ⏳"}
           {status}
         </Tag>
       ),

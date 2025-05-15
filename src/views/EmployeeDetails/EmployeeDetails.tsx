@@ -18,7 +18,7 @@ const EmployeeDetails = () => {
     enabled: !!id,
     queryFn: () => getUserDetailsById(id),
   });
-  console.log(user);
+
   // Fetch the resume data
   const {
     data: resumeData,
@@ -74,13 +74,11 @@ const EmployeeDetails = () => {
         </div>
         <div className="flex flex-col items-start gap-8 w-1/3 rounded-lg shadow-md p-4 ">
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-[#667085]">Portfolio</p>
-            <Link to={user?.portfolio} className="flex gap-2 items-center ">
-              <FcBinoculars />
-              <p className="text-sm font-medium text-color-primary">
-                View Portfolio
-              </p>
-            </Link>
+            <div className="flex gap-4 items-center justify-between">
+              {resumeData && (
+                <FileCard fileName="Resume" fileUrl={resumeData.fileUrl} />
+              )}
+            </div>
           </div>
         </div>
         <div className="flex flex-col items-start gap-8 w-1/3 rounded-lg shadow-md p-4 ">

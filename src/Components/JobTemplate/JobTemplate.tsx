@@ -11,6 +11,7 @@ import supabase from "../../../supabaseClient";
 import { GetJobsById } from "../../api/getJobs";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { jobSchema } from "../../schemas/jobSchema";
+import JobImageUploader from "../JobImageUploader/JobImageUploader";
 interface ITemplate {
   title: "Create" | "Update";
   subtitle: "Create A New Job" | "Update Job";
@@ -30,31 +31,12 @@ const DEFAULT_IMAGE =
 const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [uploadedImageUrl] = useState<string>("");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
-
-  const uploadImage = async () => {
-    if (!uploadedFile) return "";
-
-    const fileExt = uploadedFile.name.split(".").pop();
-    const fileName = `assets/job-${Date.now()}.${fileExt}`;
-    const { data, error } = await supabase.storage
-      .from("images")
-      .upload(fileName, uploadedFile);
-    if (error) {
-      setUploadError(error.message);
-      return "";
-    }
-
-    const { data: publicData } = supabase.storage
-      .from("images")
-      .getPublicUrl(data.path);
-
-    return publicData.publicUrl;
-  };
 
   const createMutation = useMutation({
     mutationFn: addJob,
@@ -72,13 +54,15 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
   } = useForm<FormValues>({
     resolver,
     defaultValues: {
       title: "",
       description: "",
       department: "",
-      open_seats: 0,
+      job_image: "",
+      open_seats: 1,
       skills: "",
       deadline: null,
     },
@@ -96,6 +80,7 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
         title: jobData.title || "",
         description: jobData.description || "",
         department: jobData.department || "",
+        job_image: jobData.job_image || "",
         open_seats: jobData.open_seats || 0,
         skills: jobData.skills || "",
         deadline: jobData.deadline ? dayjs(jobData.deadline) : null,
@@ -112,12 +97,10 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
     setLoading(true);
 
     try {
-      const imageUrl = await uploadImage();
-      const image = imageUrl || DEFAULT_IMAGE;
       const formattedData = {
         ...data,
         ...(jobId && { id: Number(jobId) }),
-        job_image: image,
+        job_image: data.job_image || DEFAULT_IMAGE,
         deadline: data.deadline
           ? dayjs(data.deadline).format("YYYY-MM-DD")
           : null,
@@ -240,36 +223,10 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
                   This will be displayed on Job profile.
                 </span>
               </label>
-              <div className="w-[428px] h-auto rounded-lg ">
-                <Upload.Dragger
-                  name="job_image"
-                  accept="image/*"
-                  maxCount={1}
-                  beforeUpload={(file) => {
-                    setUploadedFile(file);
-                    setImagePreview(URL.createObjectURL(file));
-                    return false;
-                  }}
-                  showUploadList={false}
-                >
-                  <p className="ant-upload-drag-icon">
-                    <InboxOutlined />
-                  </p>
-                  <p className="ant-upload-text">
-                    Click or drag file to this area to upload
-                  </p>
-                  <p className="ant-upload-hint">
-                    Supports only single image uploads.
-                  </p>
-                </Upload.Dragger>
-                {imagePreview && (
-                  <img
-                    src={imagePreview}
-                    alt="Preview"
-                    className="mt-2 w-[50px] h-[50px] object-cover rounded"
-                  />
-                )}
-              </div>
+              <JobImageUploader
+                setUploadedImageUrl={(url) => setValue("job_image", url)}
+                initialImageUrl={jobData?.job_image}
+              />
             </div>
             <hr className="w-full h-[1px] bg-[#EAECF0]" />
             {/*open seats*/}
