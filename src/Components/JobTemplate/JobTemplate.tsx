@@ -1,13 +1,11 @@
 import { Controller, useForm } from "react-hook-form";
 import { FC, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { InboxOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { DatePicker, message, Upload } from "antd";
+import { DatePicker, message } from "antd";
 import { updateJob } from "../../api/updateJob";
 import { addJob } from "../../api/addJob";
 import { useNavigate } from "react-router-dom";
-import supabase from "../../../supabaseClient";
 import { GetJobsById } from "../../api/getJobs";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { jobSchema } from "../../schemas/jobSchema";
@@ -30,8 +28,6 @@ type FormValues = {
 const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [uploadedImageUrl] = useState<string>("");
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +95,7 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
       const formattedData = {
         ...data,
         ...(jobId && { id: Number(jobId) }),
-        job_image: data.job_image || DEFAULT_IMAGE,
+        job_image: data.job_image,
         deadline: data.deadline
           ? dayjs(data.deadline).format("YYYY-MM-DD")
           : null,
@@ -109,15 +105,17 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
         message.error("Missing job ID for update.");
         return;
       }
-
       if (jobId) {
-        updateMutation.mutate(formattedData);
+        const result = await updateMutation.mutateAsync(formattedData);
+        if (result) {
+          reset();
+          navigate("/jobs");
+        }
       } else {
-        createMutation.mutate(formattedData);
+        await createMutation.mutateAsync(formattedData);
+        reset();
+        navigate("/jobs");
       }
-
-      reset();
-      navigate("/jobs");
     } catch (err) {
       console.error(err);
       setError("Unexpected error while saving job.");
