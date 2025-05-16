@@ -60,12 +60,17 @@ const EmployeeDetails = () => {
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-4 justify-between">
               <p className="text-sm font-medium  text-[#667085]">Resume</p>
-              <Link to={user?.resume} className="flex gap-2 items-center ">
+              <a
+                href={user?.resume}
+                className="flex gap-2 items-center "
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <FcBinoculars />
                 <p className="text-sm font-medium text-color-primary">
                   View Resume
                 </p>
-              </Link>
+              </a>
             </div>
           </div>
         </div>
