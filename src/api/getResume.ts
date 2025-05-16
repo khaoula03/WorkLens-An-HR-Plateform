@@ -28,8 +28,10 @@ export const getUserResume = async (id: string) => {
     throw new Error(error.message);
   }
   if (!data?.resume) throw new Error("No resume found.");
-
+  const { data: publicUrlData } = supabase.storage
+    .from("resumes")
+    .getPublicUrl(data.resume);
   return {
-    fileUrl: data.resume, //detching the resume url and placing it into file_url
+    fileUrl: publicUrlData?.publicUrl || "", //fetching the resume url and placing it into file_url
   };
 };

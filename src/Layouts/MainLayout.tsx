@@ -11,7 +11,7 @@ import settings from "../assets/icons/settings.png";
 import avatar from "../assets/images/girl.jpg";
 import { handleLogout } from "../api/logout";
 import { useUserRole } from "../api/getUser";
-import { Skeleton } from "antd";
+import { Skeleton, Tooltip } from "antd";
 import supabase from "../../supabaseClient";
 import { GrLogout } from "react-icons/gr";
 import { useQuery } from "@tanstack/react-query";
@@ -209,8 +209,13 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                 <div className="flex flex-col gap-2">
                   <div className="flex just items-center gap-10">
                     {" "}
-                    <p className="text-sm font-medium text-[#344054] truncate whitespace-nowrap max-w-[200px]">
+                    <p className="text-sm font-medium text-[#344054] truncate whitespace-nowrap max-w-[200px] flex items-center gap-1">
                       {userInfo.name?.split(/\s+/).join(" ")}
+                      {role === "admin" && (
+                        <Tooltip title="This is a verified Admin">
+                          <span>✅</span>
+                        </Tooltip>
+                      )}
                     </p>
                     <div className="flex justify-end items-start">
                       <button type="button" onClick={handleLogout}>

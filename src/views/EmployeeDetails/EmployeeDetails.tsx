@@ -5,9 +5,8 @@ import { Link, useParams } from "react-router-dom";
 import { FcBinoculars } from "react-icons/fc";
 import { Spin, Typography } from "antd";
 import { FcAddressBook } from "react-icons/fc";
-import FileCard from "../../Components/FileCard/FileCard";
-import { getUserResume } from "../../api/getResume";
 import { getUserDetailsById } from "../../api/getUser";
+import FileCard from "../../Components/FileCard/FileCard";
 
 const EmployeeDetails = () => {
   //get the id from the url
@@ -18,21 +17,6 @@ const EmployeeDetails = () => {
     enabled: !!id,
     queryFn: () => getUserDetailsById(id),
   });
-
-  // Fetch the resume data
-  const {
-    data: resumeData,
-    isLoading: isLoadingResume,
-    error: errorResume,
-  } = useQuery({
-    queryKey: ["user_resume", id],
-    queryFn: () => getUserResume(id),
-    enabled: !!id,
-  });
-  if (!user) return;
-
-  if (isLoadingResume) return <Spin />;
-
   return (
     <div className="w-full h-full flex flex-col gap-8  pb-4  ">
       <button
@@ -72,16 +56,20 @@ const EmployeeDetails = () => {
             </p>
           </div>
         </div>
-        <div className="flex flex-col items-start gap-8 w-1/3 rounded-lg shadow-md p-4 ">
+        <div className="flex flex-col gap-8 w-1/3 rounded-lg shadow-md p-4 ">
           <div className="flex flex-col gap-2">
-            <div className="flex gap-4 items-center justify-between">
-              {resumeData && (
-                <FileCard fileName="Resume" fileUrl={resumeData.fileUrl} />
-              )}
+            <div className="flex flex-col gap-4 items-center justify-between">
+              <p className="text-sm font-medium  text-[#667085]">Resume</p>
+              <Link to={user?.resume} className="flex gap-2 items-center ">
+                <FcBinoculars />
+                <p className="text-sm font-medium text-color-primary">
+                  View Resume
+                </p>
+              </Link>
             </div>
           </div>
         </div>
-        <div className="flex flex-col items-start gap-8 w-1/3 rounded-lg shadow-md p-4 ">
+        <div className="flex flex-col  gap-8 w-1/3 rounded-lg shadow-md p-4 ">
           <div className="flex flex-col gap-2 justify-between">
             <p className="text-sm font-medium text-[#667085]">Email</p>
             <Typography.Link
@@ -95,10 +83,42 @@ const EmployeeDetails = () => {
           </div>
         </div>
       </div>
-      <div className="flex gap-4 items-center justify-between">
-        {resumeData && (
-          <FileCard fileName="Resume" fileUrl={resumeData.fileUrl} />
-        )}
+      <div className="flex flex-col gap-8 w-1/3 rounded-lg shadow-md p-4 ">
+        <div className="flex flex-col">
+          <div className="flex flex-col gap-6 items-center justify-between">
+            <p className="text-lg font-medium text-[#101828]">
+              🧾 Other Informations :
+            </p>
+            <div className=" gap-4 flex flex-col">
+              <p className=" text-color-primary text-md font-medium">
+                🛠️ Specialty :
+                <p className="text-sm font-medium  text-[#667085]">
+                  {" "}
+                  {user?.specialty}
+                </p>
+              </p>
+              <p className=" text-color-primary text-md font-medium">
+                🏢 Department :
+                <p className="text-sm font-medium  text-[#667085]">
+                  {" "}
+                  {user?.department}
+                </p>
+              </p>
+              <p className=" text-color-primary text-md font-medium">
+                ☎️ Phone Number :
+                <p className="text-sm font-medium  text-[#667085]">
+                  {user?.phone_number}
+                </p>
+              </p>
+              <p className=" text-color-primary text-md font-medium">
+                🗓️ Joined company on :
+                <p className="text-sm font-medium  text-[#667085]">
+                  {user?.hiring_date}
+                </p>
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
