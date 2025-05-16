@@ -209,14 +209,17 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
                 <div className="flex flex-col gap-2">
                   <div className="flex just items-center gap-10">
                     {" "}
-                    <p className="text-sm font-medium text-[#344054] truncate whitespace-nowrap max-w-[200px] flex items-center gap-1">
+                    <Link
+                      to={`/employee/${currentUser?.id}`}
+                      className="text-sm font-medium text-[#344054] truncate whitespace-nowrap max-w-[200px] flex items-center gap-1 hover:text-color-primary transition"
+                    >
                       {userInfo.name?.split(/\s+/).join(" ")}
                       {role === "admin" && (
                         <Tooltip title="This is a verified Admin">
                           <span>✅</span>
                         </Tooltip>
                       )}
-                    </p>
+                    </Link>
                     <div className="flex justify-end items-start">
                       <button type="button" onClick={handleLogout}>
                         <GrLogout />
