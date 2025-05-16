@@ -85,7 +85,7 @@ const EmployeeDetails = () => {
       </div>
       <div className="flex flex-col gap-8 w-1/3 rounded-lg shadow-md p-4 ">
         <div className="flex flex-col">
-          <div className="flex flex-col gap-6 items-center justify-between">
+          <div className="flex flex-col gap-6  justify-between">
             <p className="text-lg font-medium text-[#101828]">
               🧾 Other Informations :
             </p>
