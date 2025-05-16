@@ -26,8 +26,7 @@ type FormValues = {
   job_image: string;
   deadline: dayjs.Dayjs | null;
 };
-const DEFAULT_IMAGE =
-  "https://qygsjzgabismjogcyysl.supabase.co/storage/v1/object/public/images//job.jpg";
+
 const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();

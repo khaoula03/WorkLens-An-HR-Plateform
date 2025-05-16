@@ -11,9 +11,17 @@ const JobImageUploader: React.FC<ImageUploaderProps> = ({
   setUploadedImageUrl,
   initialImageUrl,
 }) => {
+  const DEFAULT_IMAGE =
+    "https://qygsjzgabismjogcyysl.supabase.co/storage/v1/object/public/images//job.jpg";
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  useEffect(() => {
+    if (fileList.length === 0) {
+      // if there is no job image to be uploaded , the default one takes place
+      setUploadedImageUrl(DEFAULT_IMAGE);
+    }
+  }, [fileList, setUploadedImageUrl]);
   useEffect(() => {
     if (initialImageUrl) {
       setFileList([
@@ -26,6 +34,7 @@ const JobImageUploader: React.FC<ImageUploaderProps> = ({
       ]);
     }
   }, [initialImageUrl]);
+
   const [error, setError] = useState("");
 
   const getBase64 = (file: File): Promise<string> =>
