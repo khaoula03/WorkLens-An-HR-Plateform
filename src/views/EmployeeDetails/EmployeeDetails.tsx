@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import AvatarIcon from "../../assets/icons/avatar.png";
 import { FcLeft } from "react-icons/fc";
-import { Link, useParams } from "react-router-dom";
+import { FcSettings } from "react-icons/fc";
+import { useNavigate, useParams } from "react-router-dom";
 import { FcBinoculars } from "react-icons/fc";
-import { Spin, Typography } from "antd";
+import { Typography } from "antd";
 import { FcAddressBook } from "react-icons/fc";
 import { getUserDetailsById } from "../../api/getUser";
-import FileCard from "../../Components/FileCard/FileCard";
 
 const EmployeeDetails = () => {
   //get the id from the url
@@ -17,17 +17,30 @@ const EmployeeDetails = () => {
     enabled: !!id,
     queryFn: () => getUserDetailsById(id),
   });
+  const navigate = useNavigate();
   return (
     <div className="w-full h-full flex flex-col gap-8  pb-4  ">
-      <button
-        type="button"
-        onClick={() => window.history.back()}
-        className="w-[112px] h-auto flex rounded-lg border py-2 px-[14px] gap-2 shadow-sm items-center"
-      >
-        <FcLeft />
+      <div className=" flex gap-8 justify-between items-center">
+        <button
+          type="button"
+          onClick={() => window.history.back()}
+          className="w-[112px] h-auto flex rounded-lg border py-2 px-[14px] gap-2 shadow-sm items-center"
+        >
+          <FcLeft />
 
-        <p className="text-sm font-medium text-[#344054]">Go Back</p>
-      </button>
+          <p className="text-sm font-medium text-[#344054]">Go Back</p>
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(`/settings/${id}`)}
+          className="w-[80px] h-auto flex rounded-lg border p-2 gap-5 shadow-sm items-center"
+        >
+          <FcSettings />
+
+          <p className="text-sm font-medium text-[#344054]">Edit</p>
+        </button>
+      </div>
+
       <div className="w-full h-auto flex gap-[20px]">
         <div className="w-full h-auto flex flex-col gap-4">
           <div className="w-full h-auto flex  gap-[20px] items-center">

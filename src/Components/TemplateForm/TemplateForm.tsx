@@ -3,7 +3,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DatePicker, Input, Select, message } from "antd";
 import supabase from "../../../supabaseClient";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { updateUser } from "../../api/updateUser";
 import { DEPARTMENTS } from "../../Constants/Departments/Departments";
 import { useUserRole } from "../../api/getUser";
@@ -26,11 +26,13 @@ interface ProfileFormValues {
 const TemplateForm: FC = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { id: employeeIdToEdit } = useParams();
   const [uploadedImageUrl] = useState<string>("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const { role } = useUserRole();
   const [userData, setUserData] = useState<ProfileFormValues | null>(null);
 
@@ -63,12 +65,15 @@ const TemplateForm: FC = () => {
         error: sessionError,
       } = await supabase.auth.getSession();
       if (sessionError || !session?.user) return;
-      const id = session.user.id;
-      setUserId(id);
+      const currentId = session.user.id;
+      setUserId(currentId);
+      const effectiveUserId =
+        role === "admin" && employeeIdToEdit ? employeeIdToEdit : currentId;
+      setSelectedUserId(effectiveUserId); //so we know whether its the admin or another user/employee is committing the action(editing profile)
       const { data: userData, error: userErr } = await supabase
         .from("users")
         .select("*")
-        .eq("id", id)
+        .eq("id", effectiveUserId)
         .single();
 
       if (userErr) {
@@ -94,7 +99,7 @@ const TemplateForm: FC = () => {
       }
     };
     fetchUser();
-  }, [reset]);
+  }, [reset, role, employeeIdToEdit]);
   const updateMutation = useMutation({
     mutationFn: updateUser,
     onSuccess: () => {
@@ -118,7 +123,7 @@ const TemplateForm: FC = () => {
     try {
       const updatedData = {
         ...formData,
-        id: userId,
+        id: selectedUserId,
         avatar: uploadedImageUrl || imagePreview || "",
       };
 
