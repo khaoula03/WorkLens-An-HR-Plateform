@@ -6,21 +6,37 @@ import { Skeleton } from "antd";
 
 export const RedirectByRole = () => {
   const navigate = useNavigate();
-  const { data: user, isLoading } = useQuery({
+
+  const {
+    data: user,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["me"],
     queryFn: getMe,
+    retry: false, // prevent retry loop on unauthenticated access
   });
-  console.log(user);
 
   useEffect(() => {
-    if (!isLoading && user) {
-      if (user.role === "admin") {
-        navigate("/dashboard", { replace: true });
-      } else {
-        navigate("/home", { replace: true });
-      }
+    if (isLoading) return;
+
+    if (!user || isError) {
+      navigate("/login", { replace: true });
+      return;
     }
-  }, [isLoading, user, navigate]);
+
+    // Only redirect after user is fetched and valid
+    switch (user.role) {
+      case "admin":
+        navigate("/dashboard", { replace: true });
+        break;
+      case "employee":
+        navigate("/home", { replace: true });
+        break;
+      default:
+        navigate("/worklens", { replace: true });
+    }
+  }, [isLoading, user, isError, navigate]);
 
   return <Skeleton active />;
 };
