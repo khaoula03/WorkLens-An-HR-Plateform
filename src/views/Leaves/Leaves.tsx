@@ -21,6 +21,8 @@ import PopUp from "../../Components/PopUp/PopUp";
 import { Link } from "react-router-dom";
 import AvatarIcon from "../../assets/icons/avatar.png";
 import ExportButton from "../../Components/ExportButton/ExportButton";
+import Search from "antd/es/transfer/search";
+
 const Leaves = () => {
   const queryClient = useQueryClient();
 
@@ -33,6 +35,9 @@ const Leaves = () => {
   const [clickedButton, setClickedButton] = useState<
     "View All" | "Approved" | "Pending" | "Rejected"
   >("View All");
+  const showClearAll = clickedButton !== "View All" || selectedType !== "All";
+  const [searchTerm, setSearchTerm] = useState("");
+
   const { data: statusFilteredData } = useQuery({
     queryKey: ["leaves", clickedButton],
     queryFn: () => {
@@ -103,6 +108,11 @@ const Leaves = () => {
     selectedRowKeys.forEach((id) => {
       rejectLeave.mutate(id);
     });
+  };
+  const handleClearAll = () => {
+    setClickedButton("View All");
+    setSelectedType("All");
+    setCurrentPage(1);
   };
   const columns = [
     {
@@ -244,9 +254,11 @@ const Leaves = () => {
 
   if (isLeavesLoading) return <Spin />;
 
-  const filteredLeaveRequests = statusFilteredData?.filter(
-    (leave) => selectedType === "All" || leave.type === selectedType
-  );
+  const filteredLeaveRequests = statusFilteredData
+    ?.filter((leave) => selectedType === "All" || leave.type === selectedType)
+    ?.filter((leave) =>
+      leave?.user?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
   const paginatedData = filteredLeaveRequests?.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
@@ -260,6 +272,13 @@ const Leaves = () => {
     <>
       <div className="flex flex-col gap-4 overflow-x-auto mt-[38px]">
         <ExportButton data={leaves} fileName="leaves.xlsx" />
+        <div className="w-[300px] my-2">
+          <Search
+            placeholder="Search"
+            allowClear
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
         <div className="flex items-center">
           <div className="flex items-center gap-4 justify-end">
             <span className="font-semibold text-lg text-color-primary">
@@ -283,6 +302,14 @@ const Leaves = () => {
               ))}
             </Select>
           </div>
+          {showClearAll && (
+            <Button
+              onClick={handleClearAll}
+              className="ml-4 bg-[#FEE4E2] text-[#B42318] border-none font-semibold"
+            >
+              Clear All
+            </Button>
+          )}
         </div>
         <div className="w-full h-auto gap-6 flex mt-4">
           <button

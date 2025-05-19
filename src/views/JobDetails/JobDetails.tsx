@@ -13,6 +13,7 @@ import {
 import TableComponent from "../../Components/TableComponent/TableComponent";
 import { useUserRole } from "../../api/getUser";
 import { Button } from "antd";
+import supabase from "../../../supabaseClient";
 
 const JobDetails = () => {
   //get the id from the url
@@ -143,7 +144,17 @@ const JobDetails = () => {
                 color="purple"
                 variant="filled"
                 className="w-[112px]"
-                onClick={() => navigate(`/create_submission/${job?.id}`)}
+                onClick={async () => {
+                  const {
+                    data: { user },
+                  } = await supabase.auth.getUser();
+
+                  if (!user) {
+                    navigate("/login");
+                  } else {
+                    navigate(`/create_submission/${job?.id}`);
+                  }
+                }}
                 disabled={hasApplied}
               >
                 {hasApplied ? "Already Applied" : "Apply"}

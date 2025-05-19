@@ -280,7 +280,7 @@ const RegistrationsTable = () => {
 
       const lowerSearch = searchTerm.toLowerCase();
       return (
-        sub.name?.toLowerCase().includes(lowerSearch) ||
+        sub.full_name?.toLowerCase().includes(lowerSearch) ||
         sub.email?.toLowerCase().includes(lowerSearch)
       );
     });
