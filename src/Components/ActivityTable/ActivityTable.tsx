@@ -121,7 +121,7 @@ const ActivityTable = () => {
       columns={columns}
       dataSource={leaves}
       rowKey="id"
-      pagination={false}
+      pagination={{ pageSize: 4 }}
       scroll={{ x: "500" }}
     />
   );
