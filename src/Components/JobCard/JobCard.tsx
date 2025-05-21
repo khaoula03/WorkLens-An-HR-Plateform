@@ -8,7 +8,7 @@ import { useState } from "react";
 
 import PopUp from "../PopUp/PopUp";
 
-const JobCard = ({ job, role, submissions }) => {
+const JobCard = ({ job, role = null, submissions = [] }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [actionType, setActionType] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);

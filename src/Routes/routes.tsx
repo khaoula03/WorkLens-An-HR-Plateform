@@ -22,11 +22,17 @@ import EmployeeDetails from "../views/EmployeeDetails/EmployeeDetails";
 import SubmissionDetails from "../views/SubmissionDetails/SubmissionDetails";
 import Dashboard from "../views/Dashboard/Dashboard";
 import RedirectByRole from "../views/HomePage";
+import LandingPage from "../views/LandingPage/LandingPage";
+import EmployeeGuard from "../Guards/EmployeeGuard";
 
 export const routes: IRouteItem[] = [
   {
     path: "/",
     element: <RedirectByRole />,
+  },
+  {
+    path: "/worklens",
+    element: <LandingPage />,
   },
   {
     path: "/login",
@@ -39,7 +45,7 @@ export const routes: IRouteItem[] = [
   {
     path: "/home",
     element: <Home />,
-    Guards: AuthGuard, //and then we will figure out the display based on the roles user or employee
+    Guards: EmployeeGuard, //and then we will figure out the display based on the roles user or employee
     layout: MainLayout,
   },
   {
@@ -88,7 +94,6 @@ export const routes: IRouteItem[] = [
     path: "/job_details/:id",
     element: <JobDetails />,
     layout: MainLayout,
-    Guards: AuthGuard,
   },
   {
     path: "/create_job",
@@ -100,13 +105,18 @@ export const routes: IRouteItem[] = [
     path: "/jobs/:id",
     element: <EditJob />,
     layout: MainLayout,
-    Guards: AuthGuard,
   },
   {
     path: "/settings",
     element: <ProfileSettings />,
     layout: MainLayout,
     Guards: AuthGuard,
+  },
+  {
+    path: "/settings/:id",
+    element: <ProfileSettings />,
+    layout: MainLayout,
+    Guards: AdminGuard,
   },
   {
     path: "/create_submission/:id",
@@ -119,6 +129,10 @@ export const routes: IRouteItem[] = [
     element: <SubmissionDetails />,
     layout: MainLayout,
     Guards: AdminGuard,
+  },
+  {
+    path: "*",
+    element: <LandingPage />,
   },
 ];
 

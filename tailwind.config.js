@@ -10,6 +10,10 @@ export default {
         "header-subtitle": "#667085",
         "form-labels": "#344054",
       },
+      fontFamily: {
+        Rometto: ["Rammetto One", "sans-serif"],
+        Anton: ["Anton", "sans-serif"],
+      },
     },
   },
   plugins: [],

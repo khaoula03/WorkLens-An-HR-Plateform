@@ -21,7 +21,7 @@ export const RedirectByRole = () => {
     if (isLoading) return;
 
     if (!user || isError) {
-      navigate("/login", { replace: true });
+      navigate("/worklens", { replace: true });
       return;
     }
 

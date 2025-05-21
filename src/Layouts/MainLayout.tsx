@@ -67,38 +67,46 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
         <div className="flex flex-col justify-between w-full h-screen ">
           <nav className="flex flex-col justify-between w-full h-auto pt-8 gap-6">
             <header className="h-auto w-full px-4 justify-start">
-              <img src={logo} className="w-[72px] h-[49px]" alt="logo" />
+              <Link to={"/worklens"}>
+                <img src={logo} className="w-[72px] h-[49px]" alt="logo" />
+              </Link>
             </header>
             <div className="px-2 w-full h-auto gap-1 flex flex-col justify-start">
-              <div className="w-full h-auto px-3 gap-[12px] flex items-center">
-                <img src={Home} alt="home" className="w-[21.4px] h-[18.8px]" />
-                {(role === "employee" || role === "user") && (
-                  <Link
-                    to="/home"
-                    state={{ title: "Home" }}
-                    className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
-                      isActive("/home")
-                        ? "text-color-primary bg-[#F9F5FF]"
-                        : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
-                    }`}
-                  >
-                    Home
-                  </Link>
-                )}
-                {role === "admin" && (
-                  <Link
-                    to="/dashboard"
-                    state={{ title: "Dashboard" }}
-                    className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
-                      isActive("/dashboard")
-                        ? "text-color-primary bg-[#F9F5FF]"
-                        : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
-                    }`}
-                  >
-                    Dashboard
-                  </Link>
-                )}
-              </div>
+              {(role === "employee" || role === "admin") && (
+                <div className="w-full h-auto px-3 gap-[12px] flex items-center">
+                  <img
+                    src={Home}
+                    alt="home"
+                    className="w-[21.4px] h-[18.8px]"
+                  />
+                  {role === "employee" && (
+                    <Link
+                      to="/home"
+                      state={{ title: "Home" }}
+                      className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
+                        isActive("/home")
+                          ? "text-color-primary bg-[#F9F5FF]"
+                          : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
+                      }`}
+                    >
+                      Home
+                    </Link>
+                  )}
+                  {role === "admin" && (
+                    <Link
+                      to="/dashboard"
+                      state={{ title: "Dashboard" }}
+                      className={`transition-colors duration-300 ease-in-out p-2 rounded-lg font-semibold ${
+                        isActive("/dashboard")
+                          ? "text-color-primary bg-[#F9F5FF]"
+                          : "text-[#667085] hover:text-color-primary hover:bg-[#F9F5FF]"
+                      }`}
+                    >
+                      Dashboard
+                    </Link>
+                  )}
+                </div>
+              )}
               <div className="w-full h-auto px-3 gap-[12px] flex items-center">
                 <img
                   src={regisrations}

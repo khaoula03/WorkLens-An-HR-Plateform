@@ -18,6 +18,7 @@ export const useUserRole = () => {
       //stops loading if there is no user and returns.
       if (!user) {
         setLoading(false);
+        setRole(null);
         return;
       }
       //gets role from my public 'users' table where id matches the one in auth users

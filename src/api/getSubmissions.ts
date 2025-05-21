@@ -45,7 +45,7 @@ export const getSubmissionsByUser = async () => {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    throw new Error("User not authenticated");
+    return []; //return an empty array if not logged in
   }
   const { data, error } = await supabase
     .from("job_submissions")
@@ -57,7 +57,7 @@ export const getSubmissionsByUser = async () => {
     throw new Error("Failed to fetch submissions");
   }
 
-  return data;
+  return data || [];
 };
 
 export const getSubmissionDetailsById = async (id: string) => {
