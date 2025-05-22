@@ -1,10 +1,9 @@
-import React from "react";
-import MainLayout from "../../Layouts/MainLayout";
+import RecordingUploader from "../../Components/RecordingUploader/RecordingUploader";
 
 const Recordings = () => {
   return (
     <div>
-      <MainLayout />
+      <RecordingUploader />
     </div>
   );
 };
