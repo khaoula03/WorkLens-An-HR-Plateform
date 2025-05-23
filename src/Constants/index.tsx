@@ -7,9 +7,9 @@ import { GlobeLock } from "lucide-react";
 
 export const navItems = [
   { label: "Home", href: "#" },
-  { label: "About Us", href: "#" },
-  { label: "Pricing", href: "#" },
-  { label: "Features", href: "#" },
+  { label: "About Us", href: "#us" },
+  { label: "Jobs", href: "#jobs" },
+  { label: "Contact Us", href: "#footer" },
 ];
 
 export const features = [

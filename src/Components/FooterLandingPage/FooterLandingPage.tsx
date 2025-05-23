@@ -1,7 +1,7 @@
 import logo from "../../assets/icons/logo.png";
 const FooterLandingPage = () => {
   return (
-    <footer className=" py-4 mt-40">
+    <footer id="footer" className=" py-4 mt-40">
       <div className="flex gap-4 justify-between items-center w-full  px-auto mb-6">
         <div className="flex gap-2 items-center">
           <img

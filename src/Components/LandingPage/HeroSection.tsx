@@ -1,8 +1,7 @@
-import { Link } from "react-router-dom";
 import story from "../../assets/icons/video-square.png";
 const HeroSection = () => {
   return (
-    <div className="flex flex-col items-center mt-6 lg:mt-20 ">
+    <section id="home" className="flex flex-col items-center mt-6 lg:mt-20 ">
       <h1 className="text-4xl sm:text-6xl lg:text-7xl text-center tracking-wide font-Rometto">
         One step closer to
         <br />
@@ -53,7 +52,7 @@ const HeroSection = () => {
           <p className="text-sm text-gray-600 font-medium"> Partners</p>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

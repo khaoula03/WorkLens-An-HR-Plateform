@@ -37,10 +37,10 @@ const Jobs = () => {
   });
 
   return (
-    <div className="flex flex-col  gap-4 mt-20">
-      <div className="font-Rometto text-2xl flex justify-center items-center gap-2">
+    <section id="jobs" className="flex flex-col  gap-4 mt-28">
+      <div className="font-Rometto text-3xl flex justify-center items-center gap-2">
         Newest{" "}
-        <p className="text-color-primary font-Rometto text-2xl"> Jobs </p> For
+        <p className="text-color-primary font-Rometto text-3xl"> Jobs </p> For
         You
       </div>
       <header className="w-full h-auto flex flex-col gap-[20px] pb-[1px] pt-2 items-center">
@@ -120,7 +120,7 @@ const Jobs = () => {
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 };
 
