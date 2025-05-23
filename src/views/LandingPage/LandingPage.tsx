@@ -3,7 +3,6 @@ import Navbar from "../../Components/LandingPage/Navbar";
 import HeroSection from "../../Components/LandingPage/HeroSection";
 import Jobs from "../../Components/Jobs/Jobs";
 import FooterLandingPage from "../../Components/FooterLandingPage/FooterLandingPage";
-import Newsletter from "../../Components/Newsletter/Newsletter";
 
 const LandingPage = () => {
   return (
@@ -12,9 +11,12 @@ const LandingPage = () => {
       <div className="max-w-7xl mx-auto pt-30 px-6 pt-10 pb-1">
         <HeroSection />
         <Jobs />
-        <section id="us" className="flex flex-col  gap-4 mt-28">
-          <div className=" flex flex-col justify-center items-center gap-2">
-            <p className=" font-Rometto text-3xl"> About Us</p>{" "}
+        <section
+          id="us"
+          className="flex flex-col items-center justify-center gap-6 mt-28"
+        >
+          <p className=" font-Rometto text-3xl"> About Us</p>{" "}
+          <div className=" flex flex-col justify-center items-center gap-10">
             <div className="flex flex-col gap-2 items-center justify-center">
               <p className=" font-medium text-2xl text-color-primary">
                 Our mission :{" "}
@@ -26,7 +28,10 @@ const LandingPage = () => {
               </div>
             </div>
             <div className="flex flex-col gap-2 items-center justify-center">
-              <p className=" font-medium text-2xl text-color-primary">
+              <p
+                id="story"
+                className=" font-medium text-2xl text-color-primary"
+              >
                 Our Story :{" "}
               </p>
               <div className="items-center justify-center max-w-[1000px] text-lg text-gray-500">

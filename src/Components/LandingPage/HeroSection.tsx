@@ -29,13 +29,15 @@ const HeroSection = () => {
           </button>
         </>
         <>
-          <button
-            type="button"
-            className="bg-transparent  px-4 mx-3 rounded-md text-color-primary flex items-center gap-2 font-semibold hover:scale-105 duration-300"
-          >
-            <img src={story} className="w-[48px] h-[48px]" />
-            Our Story
-          </button>
+          <a href="#story">
+            <button
+              type="button"
+              className="bg-transparent  px-4 mx-3 rounded-md text-color-primary flex items-center gap-2 font-semibold hover:scale-105 duration-300"
+            >
+              <img src={story} className="w-[48px] h-[48px]" />
+              Our Story
+            </button>
+          </a>
         </>
       </div>
       <div className="flex justify-center my-10 gap-6">
