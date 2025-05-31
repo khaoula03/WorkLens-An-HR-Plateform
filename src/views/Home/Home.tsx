@@ -39,7 +39,11 @@ const Home = () => {
   console.log("Leaves fetched:", userLeaves);
 
   const totalBalance = 24;
-  const used = userLeaves ? calculateLeaveDays(userLeaves) : 0; //if there are leaves then calculate else just set it to 0
+  const used = userLeaves
+    ? calculateLeaveDays(
+        userLeaves.filter((leave) => leave.status === "Approved")
+      )
+    : 0; //if there are leaves then calculate else just set it to 0
   console.log(used);
   const remaining = totalBalance - used;
   console.log(remaining);

@@ -19,12 +19,6 @@ const Illustration = () => {
             simplifying HR tasks.
           </p>
         </div>
-
-        <img
-          src="src\assets\icons\avatars.png"
-          className="w-[152px] h-[40px]"
-        />
-        <p className=" text-white flex">Join 40,000+ users</p>
       </div>
     </div>
   );

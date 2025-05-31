@@ -40,20 +40,6 @@ const HeroSection = () => {
           </a>
         </>
       </div>
-      <div className="flex justify-center my-10 gap-6">
-        <div className="flex flex-col gap-2 items-center">
-          <p className="text-lg font-Rometto "> +20M</p>
-          <p className="text-sm text-gray-600 font-medium"> Users</p>
-        </div>
-        <div className="flex flex-col gap-2 items-center">
-          <p className="text-lg font-Rometto "> +500K</p>
-          <p className="text-sm text-gray-600 font-medium"> Jobs</p>
-        </div>
-        <div className="flex flex-col gap-2 items-center">
-          <p className="text-lg font-Rometto "> +100</p>
-          <p className="text-sm text-gray-600 font-medium"> Partners</p>
-        </div>
-      </div>
     </section>
   );
 };

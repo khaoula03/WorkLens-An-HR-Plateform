@@ -40,6 +40,7 @@ export interface IJob {
 }
 export interface ISubmission {
   email: string;
+  user_id:string;
   full_name: string;
   resume: string;
   letter: string;

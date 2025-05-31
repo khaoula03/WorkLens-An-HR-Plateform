@@ -6,9 +6,7 @@ const PopUp = ({ open, onOk, onCancel, actionType }) => {
   return (
     <div>
       <Modal
-        title={
-          actionType === "delete" ? "Delete Submission" : "Accept Submission"
-        }
+        title={actionType === "delete" ? "Delete " : "Accept "}
         open={open}
         onOk={onOk}
         onCancel={onCancel}

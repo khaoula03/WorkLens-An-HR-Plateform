@@ -27,7 +27,7 @@ const TemplateForm: FC = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { id: employeeIdToEdit } = useParams();
-  const [uploadedImageUrl] = useState<string>("");
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string>("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -323,7 +323,10 @@ const TemplateForm: FC = () => {
                 </span>
               </label>
               <ImageUploader
-                setUploadedImageUrl={(url) => setValue("avatar", url)}
+                setUploadedImageUrl={(url) => {
+                  setUploadedImageUrl(url);
+                  setValue("avatar", url);
+                }}
                 initialImageUrl={userData?.avatar}
               />
             </div>

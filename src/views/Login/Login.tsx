@@ -52,9 +52,6 @@ const Login = () => {
             title="Sign Up"
           />
         </div>
-        <div className="flex items-end w-full h-screen ">
-          <Footer />
-        </div>
       </div>
 
       <div className="flex w-1/2 hidden md:flex h-screen justify-center items-center  ">

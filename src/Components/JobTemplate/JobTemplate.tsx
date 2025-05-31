@@ -36,6 +36,9 @@ const JobTemplate: FC<ITemplate> = ({ title, subtitle, jobId }) => {
   const createMutation = useMutation({
     mutationFn: addJob,
     onSuccess: () => queryClient.invalidateQueries(["jobs"]),
+    onError: (error) => {
+      message.error(error.message || "Une erreur est survenue");
+    },
   });
 
   const updateMutation = useMutation({
