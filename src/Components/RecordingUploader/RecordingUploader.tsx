@@ -3,12 +3,12 @@ import { Upload, message, Card, Typography, Spin } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import type { UploadProps } from "antd";
 import supabase from "../../../supabaseClient";
-import RecordingsTable from "../RecordingsTable/RecordingsTable";
+import { useQueryClient } from "@tanstack/react-query";
 
 const { Dragger } = Upload;
-const { Title } = Typography;
 
 const RecordingUploader: React.FC = () => {
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any | null>(null);
 
@@ -51,17 +51,25 @@ const RecordingUploader: React.FC = () => {
 
       const detection = await response.json();
       setResult(detection);
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
+      if (!user) {
+        throw new Error("Utilisateur non authentifié.");
+      }
       // saving data in the supabase table
       await supabase.from("recordings").insert([
         {
           file_path: filePath,
           file_url: publicUrl,
           recording_name: file.name,
+          uploaded_by: user.id,
           report: detection,
           created_at: new Date(),
         },
       ]);
+      queryClient.invalidateQueries(["recordings"]);
 
       message.success("Upload & detection successful!");
     } catch (err: any) {
@@ -102,7 +110,6 @@ const RecordingUploader: React.FC = () => {
           </div>
         )}
       </Card>
-      <RecordingsTable data={[result]} />
     </>
 
     //{result && !loading && (
