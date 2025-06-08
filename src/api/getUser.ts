@@ -62,6 +62,5 @@ export const getUserDetailsById = async (id: string) => {
     console.error("Error fetching user details:", error.message);
     message.error(error.message);
   }
-  console.log(data);
   return data as IUser;
 };

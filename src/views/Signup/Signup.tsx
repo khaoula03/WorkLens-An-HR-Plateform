@@ -3,13 +3,12 @@ import FormView from "../../Components/FormView/FormView";
 import Redirect from "../../Components/Redirect/Redirect";
 import Illustration from "../../Components/Illustration/Illustration";
 import Header from "../../Components/Header/Header";
-import Footer from "../../Components/Footer/Footer";
 
 const Signup = () => {
   return (
     <div className="flex w-full h-screen ">
       <div className="flex flex-col w-1/2 md:w-1/2 p-8 md:px-16  justify-center items-center h-screen ">
-        <div className="max-w-[360px] mt-8">
+        <div className="w-[350px] mt-8">
           <div className="flex flex-col gap-2">
             <img
               src="src\assets\icons\logo.png"

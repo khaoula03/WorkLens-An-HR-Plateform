@@ -24,6 +24,9 @@ import Dashboard from "../views/Dashboard/Dashboard";
 import RedirectByRole from "../views/HomePage";
 import LandingPage from "../views/LandingPage/LandingPage";
 import EmployeeGuard from "../Guards/EmployeeGuard";
+import ResetPassword from "../views/ResetPassword/ResetPassword";
+import ForgotPassword from "../views/ResetPassword/ForgotPassword";
+import ResetSuccess from "../views/ResetPassword/ResetSuccess";
 
 export const routes: IRouteItem[] = [
   {
@@ -129,6 +132,18 @@ export const routes: IRouteItem[] = [
     element: <SubmissionDetails />,
     layout: MainLayout,
     Guards: AdminGuard,
+  },
+  {
+    path: "/reset-password",
+    element: <ResetPassword />,
+  },
+  {
+    path: "/forgot-password",
+    element: <ForgotPassword />,
+  },
+  {
+    path: "/password-success",
+    element: <ResetSuccess />,
   },
   {
     path: "*",

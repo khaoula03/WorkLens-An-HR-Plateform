@@ -6,7 +6,7 @@ import * as yup from "yup";
 import { IAuthData } from "../../types";
 import { FC } from "react";
 import { handleGoogleAuth } from "../../api/login";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 interface IForm {
   title: "Log In" | "Sign Up";
@@ -93,11 +93,13 @@ const FormView: FC<IForm> = ({ title, handleAuth, isSignup }) => {
           <p style={{ color: "red" }}>{errors.password?.message}</p>
         )}
 
-        <div className="flex justify-between items-center">
-          <Checkbox className="text-sm">Remember for 30 days</Checkbox>
-          <a href="#" className="text-purple-700 hover:underline text-sm">
+        <div className="flex justify-end items-center">
+          <Link
+            to={"/forgot-password"}
+            className="text-purple-700 hover:underline text-sm"
+          >
             Forgot password?
-          </a>
+          </Link>
         </div>
         <div className="flex flex-col gap-4">
           <PrimaryButton text={title}>{title}</PrimaryButton>
