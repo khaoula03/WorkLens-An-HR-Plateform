@@ -87,7 +87,7 @@ const TableComponent = () => {
       render: (text, record) => (
         <div className="flex gap-6 items-center min-w-fit">
           <img
-            src={record?.avatar || AvatarIcon}
+            src={record?.profile_image || AvatarIcon}
             alt="avatar"
             className="min-w-10 h-10 rounded-full object-cover"
           />

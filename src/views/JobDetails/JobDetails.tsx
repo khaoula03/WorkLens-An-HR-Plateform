@@ -139,27 +139,29 @@ const JobDetails = () => {
                 </div>
               </div>
             </div>
-            <div className="flex justify-end items-center">
-              <Button
-                color="purple"
-                variant="filled"
-                className="w-[112px]"
-                onClick={async () => {
-                  const {
-                    data: { user },
-                  } = await supabase.auth.getUser();
+            {role !== "admin" && (
+              <div className="flex justify-end items-center">
+                <Button
+                  color="purple"
+                  variant="filled"
+                  className="w-[112px]"
+                  onClick={async () => {
+                    const {
+                      data: { user },
+                    } = await supabase.auth.getUser();
 
-                  if (!user) {
-                    navigate("/login");
-                  } else {
-                    navigate(`/create_submission/${job?.id}`);
-                  }
-                }}
-                disabled={hasApplied}
-              >
-                {hasApplied ? "Already Applied" : "Apply"}
-              </Button>
-            </div>
+                    if (!user) {
+                      navigate("/login");
+                    } else {
+                      navigate(`/create_submission/${job?.id}`);
+                    }
+                  }}
+                  disabled={hasApplied}
+                >
+                  {hasApplied ? "Already Applied" : "Apply"}
+                </Button>
+              </div>
+            )}
           </div>
         )}
         {role === "admin" && (

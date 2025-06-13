@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import supabase from "../../../supabaseClient";
 import {
   Table,
@@ -21,6 +21,27 @@ const { Title } = Typography;
 
 const RecordingsTable: React.FC = () => {
   const queryClient = useQueryClient();
+  useEffect(() => {
+    const channel = supabase
+      .channel("recordings-insert-channel")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "recordings",
+        },
+        (payload) => {
+          console.log("📀 New recording added:", payload.new);
+          queryClient.invalidateQueries(["recordings"]);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedRecordingId, setSelectedRecordingId] = useState<string | null>(

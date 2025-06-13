@@ -67,10 +67,15 @@ const MainLayout = ({ children }: { children: ReactNode }) => {
         <div className="flex flex-col justify-between w-full h-screen ">
           <nav className="flex flex-col justify-between w-full h-auto pt-8 gap-6">
             <header className="h-auto w-full px-4 justify-start">
-              <Link to={"/worklens"}>
+              {currentUser ? (
                 <img src={logo} className="w-[72px] h-[49px]" alt="logo" />
-              </Link>
+              ) : (
+                <Link to={"/worklens"}>
+                  <img src={logo} className="w-[72px] h-[49px]" alt="logo" />
+                </Link>
+              )}
             </header>
+
             <div className="px-2 w-full h-auto gap-1 flex flex-col justify-start">
               {(role === "employee" || role === "admin") && (
                 <div className="w-full h-auto px-3 gap-[12px] flex items-center">
