@@ -1,54 +1,37 @@
-# React + TypeScript + Vite
+# 📊 WorkLens – Plateforme intelligente de gestion de présence et des congés
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**WorkLens** est une application web destinée à faciliter la gestion des tâches RH au sein d’une entreprise, en combinant une interface intuitive avec des fonctionnalités intelligentes basées sur l’intelligence artificielle.
 
-Currently, two official plugins are available:
+> 🎓 Projet de fin d’études – Licence en Sciences de l’Informatique, spécialité Informatique et Multimédia
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## Expanding the ESLint configuration
+## 🚀 Fonctionnalités principales
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- 🔐 Authentification sécurisée (avec gestion des rôles : employé / admin)
+- ⏱️ Suivi intelligent de présence (détection automatique via enregistrement vidéo ou image)
+- 📆 Demandes de congés avec calcul automatique du solde annuel
+- ✅ Validation ou rejet des congés par les RH
+- 📄 Export des données des congés (PDF ou Excel)
+- 🖼️ Téléversement de documents (photo, lettre, CV…)
+- 🌐 Interface responsive et moderne
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+---
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🧰 Stack technique
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- **Frontend :** React, TypeScript, Tailwind CSS, Ant Design
+- **Backend & Auth :** Supabase (PostgreSQL, Storage, Auth)
+- **IA :** Intégration d’un modèle de détection de présence via API
+- **Outils :** React Hook Form, React Query, Vite, Git
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
-```
+---
+
+## 🧪 À venir / améliorations possibles
+
+- Notifications en temps réel
+- Tableau de bord analytique RH
+- Gestion multi-entreprises
+- Support multilingue (FR/EN)
+
+---
